@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Violin lessons</title>
+    <meta name="claude:search" content="Three illustrated beginner lessons for the violin: holding the violin and bow, left-hand finger numbers, and finding notes on the strings. Each has a watercolour drawing and a game with sound.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top violin">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html" aria-current="page">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="title">
+            <h1>First lessons on the violin</h1>
+            <div>
+                <p>How to prepare it, tune it, hold it, play your first notes, and look after it. Meet the four open strings, from low to high:</p>
+                <div class="bar strings"><button data-string="55">G</button><button data-string="62">D</button><button data-string="69">A</button><button data-string="76">E</button></div>
+                <p class="go">Then learn to read music in the <a href="theory.html">theory course</a>, which is shared with the piano.</p>
+            </div>
+        </div>
+        <svg id="lying" viewBox="0 0 900 345" role="img" aria-label="A violin lying on its side"></svg>
+    </header>
+
+    <main>
+        <nav class="contents" aria-label="Lessons"></nav>
+
+        <section class="lesson" id="violin-before">
+            <div class="read">
+                <div>
+                    <h2>Getting ready</h2>
+                    <p>Allow five minutes before you play. A violin that is well prepared is much easier to learn on.</p>
+                    <svg class="pic" id="parts" viewBox="0 0 580 446" role="img" aria-label="The parts of a violin and bow, with their names"></svg>
+                    <ol class="steps">
+                        <li><b>Wash and dry your hands.</b> Sweat and grease wear out the strings and spoil the bow hair.</li>
+                        <li><b>Open the case on a flat surface,</b> with the lid upwards. Lift the violin by its neck, not by its body.</li>
+                        <li><b>Clip on the shoulder rest,</b> across the back at the wide end. The higher side usually goes over your left shoulder.</li>
+                        <li><b>Tighten the bow.</b> Turn the screw clockwise until the gap between stick and hair is about as wide as a pencil. Hold it by the stick, never by the hair.</li>
+                        <li><b>Rub on rosin.</b> Lay the hair flat and draw it slowly along the cake from frog to tip, four to six times. Brand-new hair needs far more, often twenty strokes or longer.</li>
+                        <li><b>Tune the four strings.</b> The next lesson shows you how.</li>
+                    </ol>
+                </div>
+                <div class="sheet game">
+                    <h3>Prepare the bow</h3>
+                    <p class="say">Tighten the screw, add rosin, then test the sound.</p>
+                    <svg id="prep" viewBox="0 0 640 170" role="img" aria-label="A violin bow seen from the side, with a cake of rosin"></svg>
+                    <div class="sliders"><label>Turn the screw <input type="range" id="screw" min="0" max="100" value="8"></label></div>
+                    <div class="bar"><button class="alt" id="rub">Rub the rosin</button><button class="alt" id="norosin">Wipe it off</button><span id="rosincount"></span></div>
+                    <ul class="checks" id="prepchecks"></ul>
+                    <div class="bar"><button id="trybow">Test the bow</button></div>
+                    <p class="out" id="prepsay" aria-live="polite">Try it before you begin, to hear a bow without rosin.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-tune">
+            <div class="read">
+                <div>
+                    <h2>Tuning</h2>
+                    <p>Violin strings slip with every change of weather, so tune each time you play. From low to high they are G, D, A and E.</p>
+                    <svg class="pic" id="pegs" viewBox="-130 -322 260 172" role="img" aria-label="The scroll from the front. Left side: D above G. Right side: A above E."></svg>
+                    <ol class="steps">
+                        <li><b>Start with A.</b> Play A on a tuner app, a piano, or this page. The standard A is 440 on a tuner.</li>
+                        <li><b>Pluck and compare.</b> Ask only one thing: is my string lower or higher?</li>
+                        <li><b>If it is close, use the fine tuner,</b> the small screw on the tailpiece. Clockwise makes the note higher.</li>
+                        <li><b>If it is far away, use the peg.</b> Turn it a tiny amount while you push it inwards, so that it grips. First go a little too low, then come up to the note.</li>
+                        <li><b>Then tune D, G and E</b> in the same way, and check A again.</li>
+                    </ol>
+                    <p>Go slowly near the right note, above all on the thin E string. Tightened too far, a string can snap, so keep your face away from it. If a peg is stuck or keeps slipping, ask a teacher or a violin shop.</p>
+                    <p>Glance at the bridge too. It should stand upright, with its feet flat on the wood. If it leans, ask someone experienced to straighten it.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Tune this violin</h3>
+                    <p class="say">Begin with A. Move the fine tuner until the needle stands in the green.</p>
+                    <div class="bar strings"><button data-tune="0">G</button><button data-tune="1">D</button><button data-tune="2">A</button><button data-tune="3">E</button></div>
+                    <svg id="meter" viewBox="0 30 400 175" role="img" aria-label="Tuner needle"></svg>
+                    <div class="sliders"><label>Fine tuner <input type="range" id="fine" min="-60" max="60" value="0"></label></div>
+                    <div class="bar"><button id="pluck">Play my string</button><button class="alt" id="right">Play the right note</button><button class="alt" id="both">Play both</button></div>
+                    <p class="out" id="tunesay" aria-live="polite"></p>
+                    <p>With “Play both”, listen for a slow wobble. It disappears when the two notes match. That is how violinists tune by ear.</p>
+                    <div class="bar"><button class="alt" id="retune">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-position">
+            <div class="read">
+                <div>
+                    <h2>Holding the violin</h2>
+                    <p>The violin rests on you. You do not grip it. Stand for your first lessons, because it is easier to stay tall.</p>
+                    <ol class="steps">
+                        <li><b>Stand with your feet apart,</b> as wide as your shoulders, with loose knees. Turn the left foot out a little.</li>
+                        <li><b>Bring the violin up</b> with your left hand, and set its edge on your left collarbone. The button at the end points to the middle of your neck.</li>
+                        <li><b>Point it to the left,</b> about halfway between straight ahead and your side. The strings tilt slightly towards the floor on the right.</li>
+                        <li><b>Turn your head left and let it sink.</b> The side of your jaw, not the point of your chin, rests on the chin rest.</li>
+                        <li><b>Let go with your left hand</b> for a moment. The weight of your head should be enough to keep the violin there. Stay ready to catch it.</li>
+                        <li><b>Bring the hand back to the neck.</b> The neck lies between the thumb and the base of the first finger, with a small space under it.</li>
+                        <li><b>Swing the left elbow</b> under the violin, and keep the wrist straight. The fingers now curve over the strings by themselves.</li>
+                    </ol>
+                    <p>Breathe out and drop both shoulders. If your neck hurts, the shoulder rest is probably too low or too high. Rest often in the first weeks.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Help the violinist</h3>
+                    <p class="say">Move the three sliders until everything looks at ease.</p>
+                    <svg id="fiddler" viewBox="150 30 460 400" role="img" aria-label="A violinist seen from the front, holding the violin with the left arm"></svg>
+                    <div class="sliders"><label>Scroll height <input type="range" id="scroll" min="0" max="100" value="12"></label><label>Left shoulder <input type="range" id="lift" min="0" max="100" value="90"></label><label>Left wrist <input type="range" id="wr" min="0" max="100" value="6"></label></div>
+                    <ul class="checks" id="holdchecks" aria-live="polite"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-bow">
+            <div class="read">
+                <div>
+                    <h2>Holding the bow</h2>
+                    <p>The bow hold feels strange to everyone at first. Learn it with a pencil for a few days, then with the bow.</p>
+                    <ol class="steps">
+                        <li><b>Hold the stick with your left hand,</b> hair facing the floor. Let your right hand hang from a loose wrist.</li>
+                        <li><b>Thumb.</b> Bend it outwards and set its tip against the stick, just where the frog begins.</li>
+                        <li><b>Middle and ring fingers.</b> Drape them over the stick. The middle one sits opposite the thumb, and the ring finger lies on the side of the frog.</li>
+                        <li><b>Index finger.</b> Rest its side on the stick, near the middle joint, a little apart from the others.</li>
+                        <li><b>Little finger.</b> Stand it on top of the stick, round and light. It balances the weight of the bow.</li>
+                        <li><b>Lean the hand</b> slightly towards the index finger, and take the left hand away.</li>
+                    </ol>
+                    <h3 class="sub">Small exercises</h3>
+                    <ul>
+                        <li><b>Taps.</b> Lift and tap each finger in turn while the others stay soft.</li>
+                        <li><b>Windscreen wipers.</b> Hold the bow upright and tilt it slowly from side to side.</li>
+                        <li><b>Lift.</b> Raise and lower the bow like a lift, always keeping it level.</li>
+                    </ul>
+                    <p>Watch for a straight, locked thumb or little finger. Both make the bow stiff and the sound shaky.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Place each finger</h3>
+                    <p class="say ask" id="holdsay" aria-live="polite"></p>
+                    <svg id="bowhold" viewBox="0 0 640 310" role="group" aria-label="The right hand above the bow, as the player sees it"></svg>
+                    <div class="bar"><button class="alt" id="holdnew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-sound">
+            <div class="read">
+                <div>
+                    <h2>Drawing the bow</h2>
+                    <p>Now put the two together. The open A string is a good place to begin.</p>
+                    <ol class="steps">
+                        <li><b>Set the middle of the bow on the string,</b> halfway between the bridge and the end of the fingerboard.</li>
+                        <li><b>Let the arm’s weight sink</b> through the index finger. Do not press.</li>
+                        <li><b>Open the elbow</b> like a door to pull the bow to the right. This is a down bow, marked <svg class="bowmark" viewBox="0 0 24 24" role="img" aria-label="a square bracket open at the bottom"><path d="M4,21V4H20V21M4,7H20"/></svg>.</li>
+                        <li><b>Close the elbow</b> to push it back. This is an up bow, marked <svg class="bowmark" viewBox="0 0 24 24" role="img" aria-label="a V shape"><path d="M5,3L12,21L19,3"/></svg>.</li>
+                        <li><b>Keep it parallel to the bridge.</b> A mirror on your right side shows this well.</li>
+                        <li><b>Slowly use more bow,</b> until you can travel from frog to tip and back while counting to four each way.</li>
+                    </ol>
+                    <ul>
+                        <li><b>Scratchy?</b> Use less weight or a faster bow.</li>
+                        <li><b>Thin or whistling?</b> Use more weight or a slower bow.</li>
+                        <li><b>Two strings at once?</b> Raise or lower your right elbow a little.</li>
+                    </ul>
+                </div>
+                <div class="sheet game">
+                    <h3>Find the singing sound</h3>
+                    <p class="say">A straight bow, halfway between the bridge and the fingerboard, makes the clearest tone. Set both sliders, then draw the bow and listen.</p>
+                    <svg id="bowing" viewBox="-230 40 460 290" role="img" aria-label="Violin seen from above with a bow across the strings"></svg>
+                    <div class="sliders"><label>Bow angle <input type="range" id="angle" min="-30" max="30" value="-22"></label><label>Place on the string <input type="range" id="place" min="115" max="235" value="124"></label></div>
+                    <div class="bar"><button id="draw">Draw the bow</button></div>
+                    <p class="out" id="bowsay" aria-live="polite">Try it as it is first, so you can hear the difference.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-fingers">
+            <div class="read">
+                <div>
+                    <h2>Finger numbers</h2>
+                    <p>Only the left hand presses the strings, and its thumb stays behind the neck. So violinists start counting at the index finger.</p>
+                    <ul>
+                        <li><b>1 to 4.</b> The index finger is 1, middle 2, ring 3 and little finger 4.</li>
+                        <li><b>0 means open.</b> Bow the string without pressing it at all.</li>
+                        <li><b>On the D string,</b> finger 1 plays E, 2 plays F♯, 3 plays G and 4 plays A.</li>
+                    </ul>
+                    <p>If you also play the piano, take care: there the thumb is 1, so every number shifts by one.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Which finger?</h3>
+                    <p class="say ask" id="fingersay" aria-live="polite"></p>
+                    <svg id="hands" viewBox="-200 -130 400 270" role="group" aria-label="A left hand seen from the back"></svg>
+                    <div class="pips" id="fingerpips"></div>
+                    <div class="bar"><button class="alt" id="shownum">Show the numbers</button><button class="alt" id="fingernew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-strings">
+            <div class="read">
+                <div>
+                    <h2>Finding notes on the strings</h2>
+                    <p>Music has only seven letter names, A to G, repeated over and over. The open strings are your landmarks, and each finger moves up to the next letter.</p>
+                    <svg class="pic" id="frets" viewBox="0 0 560 300" role="img" aria-label="Violin fingerboard: open strings E, A, D and G, and the notes played by fingers one to four"></svg>
+                    <ul>
+                        <li><b>Open strings.</b> From low to high they are G, D, A and E, each a fifth apart.</li>
+                        <li><b>Fingers 2 and 3 touch</b> in this pattern. The others leave a small gap.</li>
+                        <li><b>Finger 4</b> plays the same note as the next string open, so you can check your tuning by ear.</li>
+                    </ul>
+                </div>
+                <div class="sheet game">
+                    <h3>Note hunt</h3>
+                    <p class="say ask" id="huntsay" aria-live="polite"></p>
+                    <div class="scroll" id="huntboard"></div>
+                    <div class="pips" id="huntpips"></div>
+                    <div class="bar"><button class="alt" id="huntnew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="violin-after">
+            <div class="read">
+                <div>
+                    <h2>After you play</h2>
+                    <p>Two minutes of care keep a violin healthy for years. Do this every time, even after a short practice.</p>
+                    <ol class="steps">
+                        <li><b>Loosen the bow first.</b> Turn the screw anticlockwise until the hair just relaxes. Do not unscrew it all the way.</li>
+                        <li><b>Wipe the stick</b> with a soft, dry cloth. Leave the hair alone. Rosin belongs there, and grease from your fingers does not.</li>
+                        <li><b>Wipe the strings,</b> then the wood under them and the fingerboard. Use the cloth dry, with no water, alcohol or household polish.</li>
+                        <li><b>Take off the shoulder rest</b> and put it with the rosin in its pocket.</li>
+                        <li><b>Pack the violin and the bow,</b> fasten the case, and lift it once with care to be sure that it is shut.</li>
+                    </ol>
+                    <h3 class="sub">Keep it safe</h3>
+                    <ul>
+                        <li><b>Avoid heat, sun and damp.</b> Never leave it in a car or beside a radiator or an air conditioner. Glue can open and wood can crack.</li>
+                        <li><b>In very dry or very humid weather,</b> a small humidity meter in the case helps. Around 50 percent is ideal for a violin.</li>
+                        <li><b>Change the strings</b> when they look worn or sound dull, one at a time so that the bridge stays up. For a beginner that is often once or twice a year.</li>
+                        <li><b>Have the bow rehaired</b> by a shop when many hairs are missing or it no longer grips, even with rosin.</li>
+                    </ul>
+                </div>
+                <div class="sheet game">
+                    <h3>Pack it away</h3>
+                    <p class="say ask" id="packsay" aria-live="polite">What would you do first?</p>
+                    <svg id="thecase" viewBox="0 0 680 360" role="img" aria-label="An open violin case, with the violin and bow beside it"></svg>
+                    <div class="cards" id="cards"></div>
+                    <div class="bar"><button class="alt" id="packnew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="turn"><button class="alt" id="prev"></button><button id="next"></button><a id="after" href="theory.html">Next: reading music</a></div>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="course.js"></script>
+    <script src="violin.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Cantabile music lessons</title>
+    <meta name="claude:search" content="Home of a beginner’s course in piano and violin, painted in watercolour. Play both instruments with the computer keyboard or by touch, compare the grand piano, upright, digital piano, keyboard and organ, see what to buy, find a violin size, and tick off the first steps.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <script src="art.js"></script>
+
+    <header class="hero" id="top">
+        <nav aria-label="Main">
+            <a class="logo" href="#top"><span class="common">C</span>antabile</a>
+            <div><a href="#top">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <svg class="art" viewBox="0 0 980 800" role="img" aria-label="Watercolour of a grand piano with its lid raised, a violin and bow, and roses">
+    <g filter="url(#loose)">
+      <ellipse cx="560" cy="330" rx="430" ry="300" fill="#a9cfd0" opacity=".75"/>
+      <ellipse cx="780" cy="210" rx="250" ry="200" fill="#7fa9c9" opacity=".6"/>
+      <ellipse cx="330" cy="250" rx="200" ry="140" fill="#f0bfc4" opacity=".7"/>
+      <ellipse cx="560" cy="690" rx="460" ry="80" fill="#5f7fa6" opacity=".55"/>
+    </g>
+    <use href="#piano" x="60" y="130" width="740" height="550"/>
+    <g fill="#5b83a8" opacity=".5"><circle cx="190" cy="120" r="5"/><circle cx="214" cy="98" r="3"/><circle cx="905" cy="90" r="6"/><circle cx="880" cy="62" r="3"/><circle cx="130" cy="640" r="4"/></g>
+    <g transform="rotate(-24 700 480)">
+      <path d="M886,80L866,800" stroke="#6d2a20" stroke-width="7" stroke-linecap="round"/>
+      <path d="M876,98L856,780" stroke="#fdf4de" stroke-width="4"/>
+      <path d="M854,742h16l-2,48h-16z" fill="#231a35"/>
+    </g>
+    <use href="#violin" transform="rotate(19 740 430)" x="600" y="100" width="290" height="686"/>
+    <g id="roses"></g>
+  </svg>
+        <div class="lead">
+            <h1>Learn piano and violin from the first note</h1>
+            <p>Start with no experience at all. Try both instruments on this page, find out what to buy, and take your first small steps.</p>
+            <p class="cta"><button data-start="piano">Play the piano</button><button class="alt" data-start="violin">Play the violin</button></p>
+        </div>
+    </header>
+
+    <main>
+        <section id="play" class="field">
+            <div class="wash"></div>
+            <h2>Play something now</h2>
+            <p class="intro">You need nothing but this page. Try both instruments and see which one makes you smile.</p>
+            <div class="sheet">
+                <div class="bar">
+                    <div class="inst" role="group" aria-label="Instrument"><button data-kind="piano">Piano</button><button data-kind="violin">Violin</button></div>
+                    <label>Tune <select id="tune"></select></label>
+                    <span id="octaves" class="bar"><button class="alt" data-oct="-12">Lower octave</button><button class="alt" data-oct="12">Higher octave</button></span>
+                    <label class="capsbox"><input type="checkbox" id="caps" checked> Show computer keys</label></div>
+                <div id="board" class="board"></div>
+                <p id="how"></p>
+                <div class="heard"><svg id="trail" class="score" role="img"></svg>
+                    <div>
+                        <p id="heard" aria-live="polite"></p><button id="wipe">Clear the staff</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="which">
+            <h2>Piano, organ or keyboard?</h2>
+            <p class="intro">They share the same black and white keys, but they are quite different instruments. Choose a picture to meet each one.</p>
+            <div id="kinds" role="group" aria-label="Keyboard instruments"></div>
+            <div class="sheet" id="kind"></div>
+        </section>
+
+        <section id="shop" class="field">
+            <div class="wash"></div>
+            <h2>What you need to begin</h2>
+            <p class="intro">Tick off what you have. The rest can wait until you know that you are staying.</p>
+            <div class="cols">
+                <div id="buy-piano" class="buy">
+                    <h3>For the piano</h3>
+                    <p class="count"></p>
+                    <ul class="need"></ul>
+                    <h4>Useful later</h4>
+                    <ul class="later"></ul>
+                    <div class="before">
+                        <h4>Before you pay</h4>
+                        <p>Press one key very softly, then firmly. If the loudness does not change, choose another instrument. Then hold a key down and listen: a good piano sound fades slowly and evenly.</p>
+                    </div>
+                </div>
+                <div id="buy-violin" class="buy">
+                    <h3>For the violin</h3>
+                    <p class="count"></p>
+                    <ul class="need"></ul>
+                    <h4>Useful later</h4>
+                    <ul class="later"></ul>
+                    <div class="before">
+                        <h4>Before you pay</h4>
+                        <p>Buy or rent from a string shop if you can, and ask them to set up the bridge and strings. On very cheap violins the pegs often slip, so the instrument will not stay in tune.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sheet size">
+                <div>
+                    <h3>Which size of violin?</h3>
+                    <p>Violins come in several sizes. Hold your left arm straight out to the side and measure from your neck to the middle of your palm.</p>
+                    <label>Arm length <input type="range" id="arm" min="34" max="70" value="60"> <output id="armout"></output></label>
+                    <p id="sizeis" aria-live="polite"></p>
+                    <p class="fine">Makers’ charts differ by a centimetre or two. Between sizes, take the smaller one, and let the shop or a teacher check the fit.</p>
+                </div>
+                <svg id="fit" viewBox="0 0 700 296" role="img" aria-label="An outstretched arm beside a violin of the matching size"></svg></div>
+        </section>
+
+        <section id="choose">
+            <h2>Still choosing?</h2>
+            <p class="intro">Neither is easier in the end. They are simply hard at different moments.</p>
+            <div class="versus" role="table" aria-label="Piano and violin compared">
+                <div role="row"><span role="columnheader"></span><b role="columnheader">Piano</b><b role="columnheader">Violin</b></div>
+                <div role="row"><span role="rowheader">The first sound</span>
+                    <p role="cell">Any key gives a clear note on the first day.</p>
+                    <p role="cell">A clean note takes some weeks of patient bowing.</p>
+                </div>
+                <div role="row"><span role="rowheader">Playing in tune</span>
+                    <p role="cell">The instrument does it for you.</p>
+                    <p role="cell">Your ear and fingers do it, so your listening grows quickly.</p>
+                </div>
+                <div role="row"><span role="rowheader">Reading music</span>
+                    <p role="cell">Two staves at once, one for each hand.</p>
+                    <p role="cell">One staff, usually one note at a time.</p>
+                </div>
+                <div role="row"><span role="rowheader">What gets hard</span>
+                    <p role="cell">Making two hands do different things.</p>
+                    <p role="cell">Tuning, shifting the hand and controlling the bow.</p>
+                </div>
+                <div role="row"><span role="rowheader">Playing with others</span>
+                    <p role="cell">You can play a whole piece alone, or accompany a friend.</p>
+                    <p role="cell">You carry the melody, and an orchestra has many seats for you.</p>
+                </div>
+                <div role="row"><span role="rowheader">At home</span>
+                    <p role="cell">It stays in one place. A digital one can be silent.</p>
+                    <p role="cell">It goes anywhere with you, and everyone nearby will hear it.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="path">
+            <h2>Your first steps</h2>
+            <p class="intro">Choose either instrument, or learn both side by side. Fifteen calm minutes a day will take you further than two hours on a Sunday.</p>
+            <div class="cols">
+                <article id="p-piano"><svg viewBox="0 100 700 520" aria-hidden="true"><use href="#piano"/></svg>
+                    <h3>Piano</h3>
+                    <p class="count"></p>
+                    <ol></ol>
+                </article>
+                <article id="p-violin"><svg viewBox="-150 -320 300 710" aria-hidden="true"><use href="#violin" x="-150" y="-320" width="300" height="710"/></svg>
+                    <h3>Violin</h3>
+                    <p class="count"></p>
+                    <ol></ol>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="#top">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="home.js"></script>
+</body>
+
+</html>

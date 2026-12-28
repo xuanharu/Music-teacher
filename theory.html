@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Theory course</title>
+    <meta name="claude:search" content="A complete illustrated course in music theory for piano and violin: five short books on notes and rhythm, the signs and terms of sheet music, scales, harmony and composing. Each chapter has a watercolour drawing, examples to hear, and a game.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top ">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html" aria-current="page">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="title">
+            <h1>Music theory, drawn and played</h1>
+            <div>
+                <p>Five short books, from your first note to your first composition, with every sign you will meet on a page of sheet music. Try these birds first: those perched on a wire are line notes, and those in flight are space notes. Tap one to hear
+                    it sing.</p>
+                <p class="go">New to your instrument? Start with the <a href="piano.html">piano lessons</a> or the <a href="violin.html">violin lessons</a>.</p>
+            </div>
+        </div>
+        <svg id="birds" viewBox="0 20 900 352" role="group" aria-label="Nine birds on five wires, arranged like notes on a staff"></svg>
+    </header>
+
+    <main>
+        <nav class="books" aria-label="Books"></nav>
+        <nav class="contents" aria-label="Chapters"></nav>
+        <div class="kind"><span>Show examples and games for</span>
+            <div class="inst" role="group" aria-label="Instrument"><button data-kind="piano">Piano</button><button data-kind="violin">Violin</button></div>
+        </div>
+        <section class="lesson" id="lesson"></section>
+
+        <div class="turn"><button class="alt" id="prev"></button><button id="next"></button><a id="after" href="pieces.html">Next: pieces to practise</a></div>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="course.js"></script>
+    <script src="theory-pics.js"></script>
+    <script src="theory-games.js"></script>
+    <script src="theory-lessons.js"></script>
+    <script src="theory.js"></script>
+</body>
+
+</html>

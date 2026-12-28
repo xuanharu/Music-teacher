@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Piano lessons</title>
+    <meta name="claude:search" content="Three illustrated beginner lessons for the piano: sitting well, finger numbers for both hands, and finding notes on the keyboard. Each has a watercolour drawing and a game, and a cat walks on the keys.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top piano">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html" aria-current="page">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="title">
+            <h1>First lessons at the piano</h1>
+            <div>
+                <p>How to sit, how to shape your hand, where the notes are, and what the pedals and buttons do. Tap the keys and the cat will follow you.</p>
+                <p class="go">Then learn to read music in the <a href="theory.html">theory course</a>, which is shared with the violin.</p>
+            </div>
+        </div>
+        <svg id="cat" viewBox="0 -20 900 330" role="group" aria-label="An orange cat with beige fur walking on two octaves of piano keys"></svg>
+    </header>
+
+    <main>
+        <nav class="contents" aria-label="Lessons"></nav>
+
+        <section class="lesson" id="piano-position">
+            <div class="read">
+                <div>
+                    <h2>Sitting at the piano</h2>
+                    <p>Good sound starts with the way you sit. If your body is balanced, your arms can hang freely and your fingers can move quickly without getting tired.</p>
+                    <ul>
+                        <li><b>Bench height.</b> Your forearms should be level with the floor when your fingers touch the keys.</li>
+                        <li><b>Distance.</b> Your elbows should rest a little in front of your body, neither squeezed back nor stretched out.</li>
+                        <li><b>Back.</b> Sit tall on the front half of the bench, with loose shoulders and both feet on the floor.</li>
+                    </ul>
+                    <p>Then curve your fingers as if you were holding a small orange, and play on the pads of your fingertips.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Help the student sit well</h3>
+                    <p class="say">Move the three sliders until every part of the posture is comfortable.</p>
+                    <svg id="sitter" viewBox="60 40 600 410" role="img" aria-label="A student seated at the piano, seen from the side"></svg>
+                    <div class="sliders"><label>Bench height <input type="range" id="seat" min="0" max="100" value="8"></label><label>Bench distance <input type="range" id="dist" min="0" max="100" value="10"></label><label>Back <input type="range" id="lean" min="0" max="100" value="92"></label></div>
+                    <ul class="checks" id="sitchecks" aria-live="polite"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="piano-hands">
+            <div class="read">
+                <div>
+                    <h2>The shape of your hand</h2>
+                    <p>You already own the right shape. This is how to find it and keep it.</p>
+                    <ol class="steps">
+                        <li><b>Let your arm hang</b> at your side and shake it loose. Look at your fingers: they curve by themselves.</li>
+                        <li><b>Lift the forearm</b> without changing that curve, and set the hand down on five white keys.</li>
+                        <li><b>Touch with the pads,</b> the soft part just behind the nail. Keep your nails short.</li>
+                        <li><b>Lay the thumb on its side.</b> Only its outer corner touches the key, near the nail.</li>
+                        <li><b>Keep the knuckles raised</b> like the arch of a bridge, so that the fingers can move freely beneath it.</li>
+                        <li><b>Float the wrist</b> level with the back of the hand. It should feel soft enough for someone to push it gently up and down.</li>
+                    </ol>
+                    <p>Watch the little finger. It likes to lie flat or fly up in the air, so give it the same gentle curve. If your hand ever aches, stop, shake it out and begin again.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Find the curve</h3>
+                    <p class="say">Move the sliders until the hand is ready to play.</p>
+                    <svg id="curve" viewBox="30 50 620 290" role="img" aria-label="A hand on the piano keys, seen from the side"></svg>
+                    <div class="sliders"><label>Finger curve <input type="range" id="bend" min="0" max="100" value="6"></label><label>Wrist height <input type="range" id="wrist" min="0" max="100" value="10"></label></div>
+                    <ul class="checks" id="handchecks" aria-live="polite"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="piano-fingers">
+            <div class="read">
+                <div>
+                    <h2>Finger numbers</h2>
+                    <p>Sheet music often prints small numbers beside the notes. They tell you which finger to use, so your hand is always ready for what comes next.</p>
+                    <ul>
+                        <li><b>Count from the thumb.</b> The thumb is 1, index 2, middle 3, ring 4 and little finger 5.</li>
+                        <li><b>Both hands match.</b> The two thumbs are both 1, so the hands are mirror images.</li>
+                        <li><b>Starting place.</b> With the right thumb on middle C, fingers 1 to 5 play C, D, E, F and G.</li>
+                    </ul>
+                    <p>Hold up your hands with the palms facing away from you. They will match this drawing.</p>
+                </div>
+                <div class="sheet game">
+                    <h3>Which finger?</h3>
+                    <p class="say ask" id="fingersay" aria-live="polite"></p>
+                    <svg id="hands" viewBox="-250 -130 500 270" role="group" aria-label="Left and right hands seen from the back"></svg>
+                    <div class="pips" id="fingerpips"></div>
+                    <div class="bar"><button class="alt" id="shownum">Show the numbers</button><button class="alt" id="fingernew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="piano-keys">
+            <div class="read">
+                <div>
+                    <h2>Finding notes on the keys</h2>
+                    <p>Music has only seven letter names, A to G, repeated over and over. The black keys are your landmarks.</p>
+                    <svg class="pic" id="octave" viewBox="0 0 560 300" role="img" aria-label="One octave of piano keys. C, D and E surround two black keys. F, G, A and B surround three."></svg>
+                    <ul>
+                        <li><b>Groups of two.</b> C is just left of every pair, D sits between them, and E is just right.</li>
+                        <li><b>Groups of three.</b> F is just left of every group of three, and B is just right.</li>
+                        <li><b>Middle C</b> is the C nearest the middle of the piano.</li>
+                    </ul>
+                </div>
+                <div class="sheet game">
+                    <h3>Note hunt</h3>
+                    <p class="say ask" id="huntsay" aria-live="polite"></p>
+                    <div class="scroll" id="huntboard"></div>
+                    <div class="pips" id="huntpips"></div>
+                    <div class="bar"><button class="alt" id="huntnew">Start again</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="piano-pedals">
+            <div class="read">
+                <div>
+                    <h2>What the pedals do</h2>
+                    <p>Inside a piano, a soft felt damper rests on almost every string. Press a key and its damper lifts. Let go and it drops back, which stops the sound. The pedals change that.</p>
+                    <ul>
+                        <li><b>Right: sustain.</b> Lifts every damper at once. Notes ring on after you let go, and join smoothly. This is the pedal you will use nearly all the time. In scores it is written <i>Ped.</i> or as a line under the staff.</li>
+                        <li><b>Left: soft.</b> Makes the sound quieter and gentler. Scores call it <i>una corda</i>, and <i>tre corde</i> means let it go.</li>
+                        <li><b>Middle.</b> On a grand it holds only the notes you are already pressing. On many uprights it lowers a strip of felt instead, for quiet practice.</li>
+                    </ul>
+                    <p>Digital pianos copy all this electronically. If yours has a single pedal, it is the sustain pedal.</p>
+                    <h3 class="sub">How to use it well</h3>
+                    <ol class="steps">
+                        <li><b>Heel on the floor.</b> Press with the ball of your right foot and move only from the ankle.</li>
+                        <li><b>Play first, then press.</b> Put the pedal down just after the chord sounds.</li>
+                        <li><b>Change with the harmony.</b> As the new chord sounds, lift the pedal and press it straight down again.</li>
+                        <li><b>Listen for mud.</b> If the notes blur together, change the pedal more often.</li>
+                    </ol>
+                    <div class="bar"><button data-join="dry" class="alt">No pedal</button><button data-join="clean" class="alt">Changed on each chord</button><button data-join="mud" class="alt">Never lifted</button></div>
+                </div>
+                <div class="sheet game">
+                    <h3>Under the lid</h3>
+                    <p class="say">Tap a pedal to press it, and tap again to lift it. The dark blocks are the dampers. On a computer, hold the space bar for the right pedal and play with A to K.</p>
+                    <svg id="pedals" viewBox="0 0 570 332" role="group" aria-label="Piano strings with their dampers, above three pedals"></svg>
+                    <div id="pedalkeys"></div>
+                    <p class="out" id="pedalsay" aria-live="polite">Play a key and watch its damper.</p>
+                    <ul class="checks" id="pedalchecks"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson" id="piano-buttons">
+            <div class="read">
+                <div>
+                    <h2>Buttons on a digital piano</h2>
+                    <p>Every brand names and places its buttons differently, but most instruments share the same handful. For real practice you need only three: power, volume and the piano voice.</p>
+                    <h3 class="sub">Set it up before you practise</h3>
+                    <ol class="steps">
+                        <li><b>Turn it on</b> with the volume low, then raise it.</li>
+                        <li><b>Choose the piano voice.</b> Most instruments start with it.</li>
+                        <li><b>Check that Touch is on,</b> so that soft and loud work.</li>
+                        <li><b>Check that Transpose is 0.</b> If you sound wrong beside a recording, this is often why.</li>
+                    </ol>
+                    <h3 class="sub">You may also see</h3>
+                    <ul>
+                        <li><b>Reverb</b> adds the echo of a room or a hall.</li>
+                        <li><b>Demo or Songs</b> plays pieces stored inside. Some let you switch off one hand and play it yourself.</li>
+                        <li><b>Function or Shift</b> gives other buttons, or even keys, a second job. The manual lists them.</li>
+                        <li><b>USB, MIDI or Bluetooth</b> connects it to a tablet or a computer.</li>
+                        <li><b>Pedal or Sustain</b> is the socket for the foot pedal. Plug it in before you turn on the power.</li>
+                    </ul>
+                </div>
+                <div class="sheet game">
+                    <h3>Try the panel</h3>
+                    <p class="say ask" id="paneltip" aria-live="polite">Press any button to learn what it does. Start with Power.</p>
+                    <div id="panel" class="panel"></div>
+                    <div class="scroll" id="panelkeys"></div>
+                    <div class="pips" id="panelpips"></div>
+                    <div class="bar"><button class="alt" id="panelquiz">Test yourself</button></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="turn"><button class="alt" id="prev"></button><button id="next"></button><a id="after" href="skills.html">Next: more piano skills</a></div>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="course.js"></script>
+    <script src="piano.js"></script>
+</body>
+
+</html>

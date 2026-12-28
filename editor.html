@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Edit pieces</title>
+    <meta name="claude:search" content="Editor for the pieces library: add, change, delete and restore pieces, write notes, chords and musical terms on a staff, and back everything up to a file.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top edit">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="title">
+            <h1>Edit your pieces</h1>
+            <div>
+                <p>Write a new piece note by note, or change anything on the pieces page.</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="shelf">
+            <div class="filters"><label class="search">Search <input type="search" id="q" placeholder="Title, composer or collection" autocomplete="off"></label>
+                <div class="bar"><button id="new">Add a new piece</button></div>
+            </div>
+            <p class="found" id="said" aria-live="polite"></p>
+            <div class="shelf" id="rows"></div>
+            <div id="gone"></div>
+            <div class="backup">
+                <h2>Keep a copy</h2>
+                <p>Your changes are saved in this browser, on this computer. Clearing the browser’s data removes them, so download a copy now and then.</p>
+                <div class="bar"><button id="export">Download a copy</button><button class="alt" id="import">Load a copy</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+            </div>
+        </section>
+        <section id="desk" hidden></section>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="pieces-data.js"></script>
+    <script src="library.js"></script>
+    <script src="editor.js"></script>
+</body>
+
+</html>

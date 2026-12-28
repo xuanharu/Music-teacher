@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pieces</title>
+    <meta name="claude:search" content="A searchable library of piano, violin, and piano and violin pieces in five levels, showing key, style and meter. Classical and folk pieces can be heard and played on screen; Ghibli, pop and Anh Trai Say Hi songs have warm-ups and links.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top pieces">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html" aria-current="page">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="stage">
+            <div>
+                <h1>Pieces to play</h1>
+                <p>Classics and folk songs to hear and play on screen, at five levels. Ghibli, pop and movie's songs are here too, each with a warm-up in its own key.</p>
+            </div>
+            <svg viewBox="0 0 700 330" role="img" aria-label="A grand piano and a violin on a stage at night, under a full moon">
+    <g filter="url(#wc)"><circle cx="560" cy="78" r="46" fill="#f8e6b8"/><ellipse cx="350" cy="306" rx="330" ry="20" fill="#7a4a5e"/></g>
+    <g fill="#f8e6b8"><circle cx="80" cy="60" r="3"/><circle cx="150" cy="26" r="2"/><circle cx="430" cy="40" r="2.5"/><circle cx="640" cy="160" r="2.5"/><circle cx="668" cy="40" r="2"/><circle cx="36" cy="150" r="2"/></g>
+    <use href="#piano" x="60" y="30" width="370" height="275"/>
+    <use href="#violin" transform="rotate(12 540 210)" x="486" y="70" width="104" height="246"/>
+  </svg></div>
+    </header>
+
+    <main>
+        <section id="library">
+            <div class="tabs" role="tablist" aria-label="Instrument"><button role="tab" id="tab-piano" data-tab="piano" aria-controls="programme">Piano</button><button role="tab" id="tab-violin" data-tab="violin" aria-controls="programme">Violin</button><button role="tab" id="tab-duo" data-tab="duo" aria-controls="programme">Piano &amp; violin</button></div>
+            <div class="filters"><label class="search">Search <input type="search" id="q" placeholder="Title, composer, key or style" autocomplete="off"></label><label>Collection <select id="col"></select></label></div>
+            <div class="levels" role="group" aria-label="Level"></div>
+            <div class="foundbar">
+                <p class="found" aria-live="polite"></p><a href="editor.html">Add or edit pieces</a></div>
+            <div class="programme" id="programme" role="tabpanel"></div>
+            <p class="note">Levels and keys of modern songs vary between arrangements. Song keys come from published listings, and song levels are estimates for a simplified version.</p>
+        </section>
+        <section id="piece" hidden></section>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="pieces-data.js"></script>
+    <script src="library.js"></script>
+    <script src="pieces.js"></script>
+</body>
+
+</html>
