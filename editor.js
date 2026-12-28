@@ -23,12 +23,6 @@ shelf.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   if(a=='kill'){delete s.pieces[id];s.removed=s.removed.filter(x=>x!=id);msg=`“${p.t}” is gone for good.`}
   said(save(s)?msg:FULL);rows()});
 $('#q').oninput=rows;$('#new').onclick=()=>location.hash='new';
-$('#export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({cantabile:1,...load()},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`cantabile-pieces-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
-$('#import').onclick=()=>$('#file').click();
-const loadCopy=txt=>{let j;try{j=JSON.parse(txt)}catch{}if(!j||!j.cantabile||typeof j.pieces!='object'||!j.pieces)return said('That file is not a copy made by this page.');
-  const s=load(),L=Object.values(j.pieces),good=L.map(clean).filter(Boolean);for(const p of good)s.pieces[p.id]=p;const ids=new Set([...BUILTIN.map(p=>p.id),...Object.keys(s.pieces)]);s.removed=[...new Set([...s.removed.filter(id=>!good.some(p=>p.id==id)),...(Array.isArray(j.removed)?j.removed.filter(id=>ids.has(id)):[])])];
-  said(save(s)?`Loaded ${good.length} ${good.length==1?'piece':'pieces'}.${L.length>good.length?` ${L.length-good.length} could not be read.`:''}`:FULL);rows()};
-$('#file').onchange=async e=>{const f=e.target.files[0];if(f)loadCopy(await f.text());e.target.value=''};
 
 /* ---------- Notes ---------- */
 const T=1/3,isT=n=>Math.abs(n.d-T)<1e-6,EPS=1e-3,note=(ps,d,x)=>({ps,d,v:6,...x}),make=(step,alt=0)=>{const l=LET[step%7];return parseNote(l+(alt>0?'#':alt<0?'b':'')+Math.floor(step/7))};
@@ -57,17 +51,17 @@ function pieceOf(view){const P=Object.fromEntries(FACTS.map(f=>[f,D[f]]));Object
   if(D.vi&&(D.vi.m.length||view)){P.vi={k:D.vi.k,m:E(D.vi.m)||rest()};const c=chOut(D.vi.ch,total(D.vi.m,null));if(c)P.vi.ch=c}
   if(Object.keys(D.marks).length)P.marks=D.marks;P.bpm=D.bpm||undefined;return P}
 const snap=()=>JSON.stringify(D),state=()=>JSON.stringify({D,lane,sel,ver});
-function change(f){const b=state(),old=snap();f();if(snap()==old){draw();return}undo.push(b);if(undo.length>200)undo.shift();redo=[];dirty=true;draw()}
-const step=(a,b)=>{if(!a.length)return;b.push(state());const s=JSON.parse(a.pop());D=s.D;lane=s.lane;sel=anchor=s.sel;ver=s.ver;dirty=true;facts();draw()};
+function change(f){const b=state(),old=snap();f();if(snap()==old){draw();return}undo.push(b);if(undo.length>200)undo.shift();redo=[];touch();draw()}
+const step=(a,b)=>{if(!a.length)return;b.push(state());const s=JSON.parse(a.pop());D=s.D;lane=s.lane;sel=anchor=s.sel;ver=s.ver;touch();facts();draw()};
 
 const field=(k,l,c,x='')=>`<label class="${c}">${l}<input data-f="${k}" ${x}></label>`,opts=(L,v)=>L.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`}).join('');
 const btn=(a,v,t,title)=>`<button data-do="${a}" data-v="${v}" ${title?`title="${title}" aria-label="${title}"`:''}>${t}</button>`;
 const LENS=[[4,'Whole'],[2,'Half'],[1,'Quarter'],[.5,'Eighth'],[.25,'Sixteenth']],ROOTS=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'],TYPES=[['','major'],['m','minor'],['7','7'],['m7','m7'],['maj7','maj7'],['6','6'],['m6','m6'],['sus2','sus2'],['sus4','sus4'],['add9','add9'],['dim','dim'],['dim7','dim7'],['m7b5','m7♭5'],['aug','aug']];
 const WORDS=['dolce','cantabile','espressivo','legato','leggiero','con brio','con moto','maestoso','pizz.','arco','rit.','rall.','accel.','a tempo','Andante','Moderato','Allegro','Adagio','Largo','Presto'];
 function open(id){const p=id=='new'?null:every().find(p=>p.id==id);if(id!='new'&&!p){location.hash='';return}
-  D=from(p||{t:'',by:'',col:'My pieces',k:'C major',time:[4,4],bpm:90,st:'Ballad',lv:[1,1,1],pat:'broken'});undo=[];redo=[];dirty=false;lane='m';ver='main';mode=D.m.length?'move':'add';sel=anchor=D.m.length?0:-1;len=1;dot=trip=false;desk.dataset.id=id;
-  desk.innerHTML=`<div class="deskbar bar"><button data-do="save">Save piece</button><button class="alt" data-do="leave">All pieces</button><span class="state" aria-live="polite"></span></div>
-  <div class="ask" hidden><b>You have changes that are not saved.</b><div class="bar"><button data-do="saveleave">Save and leave</button><button class="alt" data-do="drop">Leave without saving</button><button class="alt" data-do="stay">Keep editing</button></div></div>
+  D=from(p||{t:'',by:'',col:'My pieces',k:'C major',time:[4,4],bpm:90,st:'Ballad',lv:[1,1,1],pat:'broken'});undo=[];redo=[];dirty=false;typed='';reason='';first=id=='new'?null:{snap:snap(),was:load().pieces[id]};lane='m';ver='main';mode=D.m.length?'move':'add';sel=anchor=D.m.length?0:-1;len=1;dot=trip=false;desk.dataset.id=id;
+  desk.innerHTML=`<div class="deskbar bar"><button data-do="leave">All pieces</button><span class="state" aria-live="polite"></span></div>
+  <div class="ask" hidden><b></b><div class="bar"><button data-do="stay">Keep editing</button><button class="alt" data-do="drop">Leave without saving</button></div></div>
   <h2>${p?esc(p.t):'New piece'}</h2>${p&&!plays(p)?`<p>This entry has details only. If you write notes here, they replace the warm-up on the pieces page in this browser.</p>`:''}<p class="warn" id="warn" role="alert"></p>
   <div class="info" style="margin-top:18px">
    ${field('t','Title','f6','maxlength="200"')}${field('by','Composer or artist','f6','maxlength="200"')}
@@ -116,9 +110,9 @@ function draw(){if(!D||desk.hidden)return;const svg=$('.score',desk);if(ver=='vi
   const L=$('[data-p="left"]',desk);L.innerHTML=opts([...Object.entries(PATS),...(D.l&&ver=='main'?[['own','Written by you']]:[])],D.l&&ver=='main'?'own':D.pat);
   const bi=barOf(sel<0?0:posOf(sel)),mk=D.marks[bi]||{};$('#barno').textContent=bi+(up()?0:1)||'(pickup)';for(const f of ['rs','re','seg','coda','toc','fine'])on('bar',f,mk[f]);on('end',1,mk.end==1);on('end',2,mk.end==2);set('go',mk.go||'');
   const k=src().k,maj=k.split(' ')[1];$('[data-p="trans"]',desk).innerHTML=opts(KEYS.filter(x=>x.endsWith(maj)).map(x=>[x,pretty(x)]),k);
-  $('[data-do="undo"]',desk).disabled=!undo.length;$('[data-do="redo"]',desk).disabled=!redo.length;$('.paper',desk).classList.toggle('adding',mode!='move');$('.state',desk).textContent=dirty?'Not saved yet':desk.dataset.id=='new'?'':'All changes saved';
+  $('[data-do="undo"]',desk).disabled=!undo.length;$('[data-do="redo"]',desk).disabled=!redo.length;$('.paper',desk).classList.toggle('adding',mode!='move');status();
   if(!playing)$('.out',desk).textContent=!N.length?'Tap the staff to place your first note, or type a letter from A to G.':sel<0?'New notes go at the start.':R.length>1?`${R.length} notes selected.`:(n.ps.length?n.ps.map(p=>p.name+Math.floor(p.step/7)).join(', '):'Rest')+(mode=='move'?'. Drag it up or down to change the note.':'. The next note goes after this one.');
-  const far=D.lv[1]||D.lv[2]?(D.vi||D).m.filter(n=>n.ps.some(p=>!violinAt(p.m))).length:0;$('#warn').textContent=far&&!$('#warn').dataset.hold?`${far} ${far==1?'note is':'notes are'} outside the violin’s first position (G3 to B5), so the violin practice will skip ${far==1?'it':'them'}.`:$('#warn').dataset.hold||''}
+  const far=D.lv[1]||D.lv[2]?(D.vi||D).m.filter(n=>n.ps.some(p=>!violinAt(p.m))).length:0;$('#warn').textContent=far?`${far} ${far==1?'note is':'notes are'} outside the violin’s first position (G3 to B5), so the violin practice will skip ${far==1?'it':'them'}.`:''}
 const lanePart=()=>lane=='l'?1:0,groupOf=(pi,j)=>$(`.n[data-p="${pi}"][data-i="${j}"]`,desk);
 function paintSel(scroll=true){const svg=$('.score',desk),pi=lanePart(),mp=maps[pi],R=new Set(range());$$('.n.sel',svg).forEach(g=>g.classList.remove('sel'));$('.caret',svg)?.remove();let g0;mp.forEach((i,j)=>{if(R.has(i)){const g=groupOf(pi,j);g?.classList.add('sel');if(i==sel)g0=g}});
   if(mode=='add'){const G=svg.geo,j=mp.lastIndexOf(sel),q=j>=0?G.XY[pi][j]:null,nx=G.XY[pi][j+1],x=q?(nx&&nx.si==q.si?(q.x+nx.x)/2:q.x+22):(nx?nx.x-17:60),y=(q||nx||{si:0}).si*G.H+G.TB+G.GAP*pi;svg.insertAdjacentHTML('beforeend',`<path class="caret" d="M${x},${y+8}v-56"/>`)}
@@ -147,13 +141,26 @@ const setBar=(f,v)=>change(()=>{const b=barOf(sel<0?0:posOf(sel)),m={...(D.marks
 function transpose(to){change(()=>{const S=src(),mv=mover(S.k,to),go=N=>N.map(n=>({...n,ps:n.ps.map(p=>mv.note(p))}));S.m=go(S.m);if(ver=='main'&&D.l)D.l=go(D.l);S.ch=S.ch.map(([p,c])=>[p,mv.chord(c)]);S.k=to});facts()}
 const stop=()=>{halt?.();halt=null;playing=null;$$('.n.cur',desk).forEach(g=>g.classList.remove('cur'));const b=$('[data-do="play"]',desk);if(b)b.textContent='Play'};
 function play(here){stop();playing=true;$('[data-do="play"]',desk).textContent='Stop';const it=geo;halt=perform(it,{speed:()=>D.bpm||90,vol:i=>i?.42:.85,from:here?posOf(Math.min(sel,anchor)):0,end:()=>{stop();draw()},step:t=>{let g0;$$('.n',desk).forEach(g=>{const n=it.parts[g.dataset.p].notes[g.dataset.i],c=n.pos<=t+EPS&&n.pos+n.d>t+EPS;g.classList.toggle('cur',c);if(c&&!g0)g0=g});if(g0)show(g0)}})}
-function keep(){const P=pieceOf(),w=$('#warn'),say=(t,f)=>{w.dataset.hold=t;w.textContent=t;if(f)$(f,desk)?.focus();w.scrollIntoView({block:'center'});return false};delete w.dataset.hold;
-  if(!D.t.trim())return say('Give the piece a title before saving it.','[data-f="t"]');if(!D.lv.some(Boolean))return say('Choose a level for at least one instrument, or the piece will not appear anywhere.','[data-lv="0"]');if(D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src))return say('The link must start with https:// and have no spaces.','[data-f="src"]');
-  const old=desk.dataset.id,id=old=='new'?freeId(D.t):old,c=clean({...P,id});if(!c||(P.m&&!c.m)||(P.l&&!c.l)||(P.ch&&!c.ch))return say('Something in this piece could not be saved. Undo the last change and try again.');
-  const s=load();s.pieces[id]=c;s.removed=s.removed.filter(x=>x!=id);if(!save(s))return say(FULL);dirty=false;desk.dataset.id=id;if(old=='new')history.replaceState(null,'',location.href.split('#')[0]+'#'+id);$('h2',desk).textContent=c.t;draw();$('.state',desk).innerHTML=`Saved. <a href="pieces.html#${id}">See it on the pieces page</a>`;return true}
+/* ---------- Saving by itself ----------
+   touch() marks a change and saves it a moment later. The pieces page, if it is open, hears about it and redraws. */
+let timer=0,first=null,reason='',typed='';
+function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`All changes saved. <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
+const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(keep,350)};
+const problem=()=>!D.t.trim()?'Give the piece a title.':!D.lv.some(Boolean)?'Choose a level for at least one instrument, or the piece will not appear anywhere.':D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src)?'The link must start with https:// and have no spaces.':'';
+// now: do not wait for the title of a new piece to be finished; leaving: the address already belongs to another page
+function keep(now,leaving){clearTimeout(timer);if(!D||!dirty)return true;const old=desk.dataset.id;reason=problem();if(reason){status();return false}
+  if(old=='new'&&!now&&document.activeElement==$('[data-f="t"]',desk)){reason='Finish the title first.';status();return false}
+  const id=old=='new'?freeId(D.t):old,s=load(),same=first&&snap()==first.snap;
+  if(same){if(first.was)s.pieces[id]=first.was;else delete s.pieces[id]} // everything was undone
+  else{const P=pieceOf(),c=clean({...P,id});if(!c||(P.m&&!c.m)||(P.l&&!c.l)||(P.ch&&!c.ch)){reason='Something in this piece could not be saved. Undo the last change and try again.';status();return false}
+    const was=every().find(p=>p.id==id);if(was&&(was.k!=c.k||was.vi?.k!=c.vi?.k))store.set('key-'+id,''); // show the new key, not one picked earlier
+    s.pieces[id]=c}
+  s.removed=s.removed.filter(x=>x!=id);if(!save(s)){reason=FULL;status();return false}
+  dirty=false;desk.dataset.id=id;if(old=='new'&&!leaving)history.replaceState(null,'',location.href.split('#')[0]+'#'+id);if(!leaving)document.title='Edit '+D.t;$('h2',desk).textContent=D.t;$('.ask',desk).hidden=true;status();return true}
+const askLeave=()=>{const a=$('.ask',desk);$('b',a).textContent='This piece is not saved yet. '+reason;a.hidden=false;a.scrollIntoView({block:'center'});$('button',a).focus({preventScroll:true})};
 
 desk.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const v=b.dataset.v,a=b.dataset.do;if(playing&&a!='play')stop();
-  const go={save:keep,leave(){if(dirty){$('.ask',desk).hidden=false;$('.ask button',desk).focus()}else location.hash=''},saveleave(){if(keep())location.hash='';else $('.ask',desk).hidden=true},drop(){dirty=false;location.hash=''},stay(){$('.ask',desk).hidden=true},
+  const go={leave(){if(keep(true))location.hash='';else askLeave()},drop(){dirty=false;clearTimeout(timer);location.hash=''},stay(){$('.ask',desk).hidden=true},
     undo(){step(undo,redo)},redo(){step(redo,undo)},mode(){mode=v;draw()},lane(){lane=v;sel=anchor=lanes().length-1;if(mode=='move'&&lanes().length)sel=anchor=0;draw()},ver(){ver=v;lane='m';sel=anchor=src().m.length?0:-1;facts();draw()},novi(){change(()=>{D.vi=null;ver='main';sel=anchor=-1});facts()},
     own(){change(()=>{const P=geo.parts[1].notes;D.l=fold(P).map(n=>({...n}));lane='l';sel=anchor=D.l.length?0:-1})},
     len(){if(mode=='move')resize(+v);else{len=+v;trip=false;if(len==4||len==.25)dot=false;draw()}},dot(){if(mode=='move'){const n=lanes()[sel];if(!n||isT(n))return;const base=LENS.find(([d])=>Math.abs(n.d-d*1.5)<1e-6);if(base)resize(base[0]);else if(n.d<4&&n.d>.25&&LENS.some(([d])=>d==n.d))resize(n.d*1.5)}else{if(len==4||len==.25)return $('.out',desk).textContent='Only half, quarter and eighth notes can be dotted here.';dot=!dot;trip=false;draw()}},
@@ -161,9 +168,9 @@ desk.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)re
     flag(){const N=lanes(),on=range().every(i=>N[i][v]);each(n=>{n[v]=!on&&n.ps.length>0;return n})},k(){const N=lanes(),on=range().every(i=>N[i].k?.[v]);each(n=>putK(n,v,on?'':1))},
     dyn(){const i=range()[0];if(i==null)return hint();change(()=>{const N=[...lanes()];N[i]=putK(structuredClone(N[i]),'y',N[i].k?.y==v?'':v);setLane(N)})},span(){span(v)},bar(){setBar(v,1)},end(){setBar('end',+v)},
     play(){playing?(stop(),draw()):play()},playhere(){play(true)}}[a];go?.()});
-desk.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(f&&t.tagName!='SELECT'){D[f]=f=='bpm'?+t.value||0:t.value;dirty=true;const w=$('#warn');delete w.dataset.hold;$('.state',desk).textContent='Not saved yet'}});
-desk.addEventListener('change',e=>{const t=e.target,{f,p,lv}=t.dataset,v=t.value;stop();if(f=='bpm'){D.bpm=Math.max(30,Math.min(200,Math.round(+v)||90));t.value=D.bpm;draw()}
-  if(f=='k')change(()=>src().k=v);if(f=='time'){change(()=>{D.time=v.split('/').map(Number);if(D.up>=per())D.up=0});facts()}if(f=='up')change(()=>D.up=+v);if(lv!=null){delete $('#warn').dataset.hold;change(()=>D.lv[lv]=+v||null)}
+desk.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(f&&t.tagName!='SELECT'){if(typed!=f){typed=f;undo.push(state());redo=[];$('[data-do="undo"]',desk).disabled=false;$('[data-do="redo"]',desk).disabled=true}D[f]=f=='bpm'?+t.value||0:t.value;reason='';touch();status()}});
+desk.addEventListener('change',e=>{const t=e.target,{f,p,lv}=t.dataset,v=t.value;stop();typed='';if(f&&dirty)touch();if(f=='bpm'){D.bpm=Math.max(30,Math.min(200,Math.round(+v)||90));t.value=D.bpm;draw()}
+  if(f=='k')change(()=>src().k=v);if(f=='time'){change(()=>{D.time=v.split('/').map(Number);if(D.up>=per())D.up=0});facts()}if(f=='up')change(()=>D.up=+v);if(lv!=null)change(()=>D.lv[lv]=+v||null)
   if(p=='f')each(n=>{n.f=n.ps.length&&v?v:undefined;return n});if(p=='w'){const i=range()[0];if(i==null){hint();t.value='';return}change(()=>{const N=[...lanes()];N[i]=putK(structuredClone(N[i]),'w',v.trim());setLane(N)})}
   if(p=='root')setChord(v&&v!='N'?v+$('[data-p="type"]',desk).value:v);if(p=='type'){const r=$('[data-p="root"]',desk).value;if(r&&r!='N')setChord(r+v)}
   if(p=='left'&&v!='own')change(()=>{D.pat=v;if(ver=='main'){D.l=null;lane='m'}});if(p=='go')setBar('go',v);if(p=='trans')transpose(v)});
@@ -189,7 +196,7 @@ desk.addEventListener('click',e=>{const k=e.target.closest('#keysbox [data-m]');
 
 /* ---------- Computer keyboard ---------- */
 addEventListener('keydown',e=>{if(!D||desk.hidden||/INPUT|SELECT|TEXTAREA|SUMMARY/.test(e.target.tagName))return;const k=e.key,K=k.toLowerCase(),c=e.ctrlKey||e.metaKey,N=lanes(),done=()=>e.preventDefault();if(e.altKey)return;
-  if(c){if(K=='z'){done();e.shiftKey?step(redo,undo):step(undo,redo)}else if(K=='y'){done();step(redo,undo)}else if(K=='s'){done();keep()}else if(K=='c'&&range().length){clip=structuredClone(range().map(i=>N[i]));$('.out',desk).textContent=`Copied ${clip.length} ${clip.length==1?'note':'notes'}.`}
+  if(c){if(K=='z'){done();e.shiftKey?step(redo,undo):step(undo,redo)}else if(K=='y'){done();step(redo,undo)}else if(K=='s'){done();keep(true)}else if(K=='c'&&range().length){clip=structuredClone(range().map(i=>N[i]));$('.out',desk).textContent=`Copied ${clip.length} ${clip.length==1?'note':'notes'}.`}
     else if(K=='v'&&clip){done();change(()=>{const L=[...N];let i=sel;if(i>=0&&isT(L[i]))i=groupStart(L,i)+2;L.splice(i+1,0,...triples(structuredClone(clip)));setLane(triples(L));sel=anchor=i+clip.length})}
     else if(K=='arrowup'||K=='arrowdown'){done();shift(K=='arrowup'?7:-7)}return}
   if(k==' '&&e.target.tagName!='BUTTON'){done();playing?(stop(),draw()):play();return}
@@ -201,8 +208,8 @@ addEventListener('keydown',e=>{if(!D||desk.hidden||/INPUT|SELECT|TEXTAREA|SUMMAR
 
 /* ---------- List or desk, by address ---------- */
 let leaving=false;
-function route(){const id=location.hash.slice(1);if(leaving){leaving=false;return}if(D&&!desk.hidden&&dirty&&id!=desk.dataset.id){leaving=true;location.hash=desk.dataset.id;$('.ask',desk).hidden=false;$('.ask',desk).scrollIntoView({block:'center'});return}
+function route(){const id=location.hash.slice(1);if(leaving){leaving=false;return}if(D&&!desk.hidden&&id!=desk.dataset.id&&!keep(true,true)){leaving=true;location.hash=desk.dataset.id;askLeave();return}
   if(D&&!desk.hidden)stop();shelf.hidden=!!id;desk.hidden=!id;if(id){open(id);if(!desk.hidden&&D)desk.scrollIntoView({behavior:'instant'})}else{D=null;desk.innerHTML='';rows()}document.title=id?(D?.t?`Edit ${D.t}`:'New piece'):'Edit pieces'}
-addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
-window.EDITOR={from,pieceOf,get D(){return D},set D(v){D=v},get sel(){return sel},get dirty(){return dirty},loadCopy,open,expand};
+addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library'&&!shelf.hidden)rows()});let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
+window.EDITOR={from,pieceOf,get D(){return D},set D(v){D=v},get sel(){return sel},get dirty(){return dirty},keep,open,expand};
 }

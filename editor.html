@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Edit pieces</title>
-    <meta name="claude:search" content="Editor for the pieces library: add, change, delete and restore pieces, write notes, chords and musical terms on a staff, and back everything up to a file.">
+    <meta name="claude:search" content="Editor for the pieces library: add, change, delete and restore pieces, and write notes, chords and musical terms on a staff. Changes save by themselves and show on the pieces page.">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,8 @@
         <div class="title">
             <h1>Edit your pieces</h1>
             <div>
-                <p>Write a new piece note by note, or change anything on the pieces page.</p>
+                <p>Write a new piece note by note, or change anything on the pieces page. Every change is saved as you make it and shows there straight away.</p>
+                <p>Changes are kept in this browser, on this computer. Clearing the browser’s data removes them.</p>
             </div>
         </div>
     </header>
@@ -38,11 +39,6 @@
             <p class="found" id="said" aria-live="polite"></p>
             <div class="shelf" id="rows"></div>
             <div id="gone"></div>
-            <div class="backup">
-                <h2>Keep a copy</h2>
-                <p>Your changes are saved in this browser, on this computer. Clearing the browser’s data removes them, so download a copy now and then.</p>
-                <div class="bar"><button id="export">Download a copy</button><button class="alt" id="import">Load a copy</button><input type="file" id="file" accept=".json,application/json" hidden></div>
-            </div>
         </section>
         <section id="desk" hidden></section>
     </main>

@@ -1,13 +1,14 @@
 {
 const {$,$$,store,nameOf,violinAt,FING,audio,tone,engrave,pianoHTML,violinHTML}=M;
 const TABS=['piano','violin','duo'],TABNAME={piano:'Piano',violin:'Violin',duo:'Piano & violin'};
-const {pretty,plain,sig,build,perform,plays,all,KEYS,keyFor}=LIB,{esc}=M,ALL=all();
+const {pretty,plain,sig,build,perform,plays,all,KEYS,keyFor}=LIB,{esc}=M;let ALL=all();
 
 /* ---------- The list ---------- */
 let tab=TABS.includes(store.get('ptab'))?store.get('ptab'):'piano',level=0,col='',player=null;const q=$('#q'),list=$('.programme');
 const dots=n=>`<span class="lv" aria-hidden="true">${LEVELS.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`,meter=p=>p.time.join('/');
-const COLS=[...new Set(['Classical','Folk','Ghibli','Pop','Anh Trai Say Hi',...ALL.map(p=>p.col)])].filter(c=>ALL.some(p=>p.col==c));
-$('#col').innerHTML='<option value="">All collections</option>'+COLS.map(c=>`<option>${esc(c)}</option>`).join('');
+function cols(){const L=[...new Set(['Classical','Folk','Ghibli','Pop','Anh Trai Say Hi',...ALL.map(p=>p.col)])].filter(c=>ALL.some(p=>p.col==c));if(!L.includes(col))col='';
+  $('#col').innerHTML='<option value="">All collections</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');$('#col').value=col}
+cols();
 function draw(){const ti=TABS.indexOf(tab),words=plain(q.value).split(/\s+/).filter(Boolean),hit=p=>{const s=plain([p.t,p.by,p.also||'',p.col,p.k,pretty(p.k),p.k.replace(/([A-G])b/,'$1 flat').replace('#',' sharp'),p.st,meter(p),LEVELS[p.lv[ti]-1]].join(' '));return words.every(w=>w.length>1?s.includes(w):s.split(/\s+/).includes(w))};
   const base=ALL.filter(p=>p.lv[ti]&&(!col||p.col==col)&&hit(p)),R=base.filter(p=>!level||p.lv[ti]==level).sort((a,b)=>a.lv[ti]-b.lv[ti]||plays(b)-plays(a)||a.t.localeCompare(b.t));
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==tab));$('#programme').setAttribute('aria-labelledby','tab-'+tab);
@@ -69,13 +70,20 @@ function open(p,keep){
   root.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.matches('.back'))location.hash='';else if(d.ver){setTab(d.ver);route()}else if(d.key!=null)setKey(+d.key?halfStep(+d.key):home,`[data-key="${d.key}"]`);else if(d.mine){stop();mine=d.mine;board();btns();idle()}else if(b.matches('.listen'))mode=='listen'?(stop(),idle()):listen();else if(b.matches('.try'))mode=='try'?(stop(),idle()):practise();else if(d.m&&e.detail==0)hit(+d.m)};
   $('#key').onchange=e=>setKey(e.target.value,'#key');
   box.onpointerdown=e=>{const b=e.target.closest('[data-m]');if(b&&e.button==0)hit(+b.dataset.m)};speed.oninput=()=>$('output',root).textContent=speed.value;
-  const paint=()=>{engrave(svg,it,lab);if(mode=='try'&&steps[at])mark(steps[at].pos)};let w=0;const ro=new ResizeObserver(()=>{if(svg.clientWidth!=w){w=svg.clientWidth;requestAnimationFrame(paint)}});ro.observe(svg);document.fonts?.ready.then(paint);
-  board();btns();idle();player={stop,hit,close(){stop();ro.disconnect()}}}
+  let top=keep?.top;const paint=()=>{engrave(svg,it,lab);if(top){paper.scrollTop=top;top=0}if(mode=='try'&&steps[at])mark(steps[at].pos)};let w=0;const ro=new ResizeObserver(()=>{if(svg.clientWidth!=w){w=svg.clientWidth;requestAnimationFrame(paint)}});ro.observe(svg);document.fonts?.ready.then(paint);
+  board();btns();idle();player={stop,hit,now:()=>({mine,speed:+speed.value==it.bpm?0:speed.value,metro:$('#metro').checked,top:paper.scrollTop}),close(){stop();ro.disconnect()}}}
 const PC='awsedftgyhujkolp;';addEventListener('keydown',e=>{if(!player||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!='checkbox'&&e.target.type!='range')return;const i=PC.indexOf(e.key.toLowerCase());if(e.key.length==1&&i>=0)player.hit(60+i)});
 
 /* ---------- List or piece, by address ---------- */
 let listAt=0;
 function route(){player?.close();player=null;const p=ALL.find(p=>'#'+p.id==location.hash),was=$('#piece').hidden;if(p&&was)listAt=scrollY;$('#library').hidden=!!p;$('#piece').hidden=!p;document.title=(p?p.t+', ':'')+'Pieces';
   if(p){open(p);if(was)$('#piece').scrollIntoView({behavior:'instant'})}else{$('#piece').innerHTML='';draw();if(!was)scrollTo({top:listAt,behavior:'instant'})}}
-addEventListener('hashchange',route);route();addEventListener('storage',e=>{if(e.key=='library')location.reload()});window.PIECEBUILD={ALL,build,TABS};
+addEventListener('hashchange',route);route();
+/* ---------- Changes made in the editor show here at once ---------- */
+let known=store.get('library');
+function refresh(){const now=store.get('library');if(now==known)return;known=now;const id=location.hash.slice(1),was=JSON.stringify(ALL.find(p=>p.id==id));ALL=all();cols();const p=ALL.find(p=>p.id==id);
+  if(!p||$('#piece').hidden)return route();if(JSON.stringify(p)==was)return;
+  const y=scrollY,st=player?.now();player?.close();player=null;document.title=p.t+', Pieces';open(p,st);scrollTo({top:y,behavior:'instant'})}
+addEventListener('storage',e=>{if(e.key=='library'||e.key==null)refresh()});addEventListener('pageshow',refresh);addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.PIECEBUILD={get ALL(){return ALL},build,TABS};
 }
