@@ -138,6 +138,7 @@ main .books~.contents{grid-template-columns:repeat(4,minmax(0,1fr))}
 .shelf .row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2.4fr) auto;gap:4px 24px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}.shelf .row:last-child{border-bottom:1px solid var(--line)}
 .shelf b{display:block;font:500 23px/1.2 "EB Garamond",Garamond,serif}.shelf span{color:var(--soft)}.shelf em{font-style:normal;color:var(--rose);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:0 20px}.acts button,.acts a,.textual{min-height:44px;display:inline-flex;align-items:center;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+.code{scroll-margin:90px 0 20px;background:var(--blush);padding:14px 18px;margin-bottom:22px}.code[hidden]{display:none}.code p{margin:0 0 10px}.code textarea{width:100%;box-sizing:border-box;font:15px/1.5 Consolas,Menlo,monospace;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:3px;padding:10px 12px;resize:vertical}
 #gone h2,#desk h3{margin:0 0 10px}#gone:not(:empty){margin-top:56px}
 .deskbar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:26px}.deskbar .state{color:var(--soft);flex:1 1 200px}
 .ask{background:var(--blush);padding:14px 18px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}.ask[hidden]{display:none}

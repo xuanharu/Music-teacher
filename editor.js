@@ -9,24 +9,19 @@ const FULL='This browser could not save the change. Its storage may be full or s
 
 /* ---------- The list ---------- */
 function rows(){const s=load(),gone=new Set(s.removed),w=plain($('#q').value).split(/\s+/).filter(Boolean),L=all().filter(p=>{const t=plain(p.t+' '+p.by+' '+p.col);return w.every(x=>t.includes(x))}).sort((a,b)=>a.t.localeCompare(b.t,'vi'));
-  $('#rows').innerHTML=L.map(p=>{const state=own(p.id)?'Added by you':s.pieces[p.id]?'Changed by you':'';return `<div class="row"><div><b>${esc(p.t)}</b><span>${esc(p.by)}</span></div><span>${esc(p.col)}, ${pretty(p.k)}${plays(p)?'':', no notes'}${state?`<br><em>${state}</em>`:''}</span><div class="acts"><a href="#${p.id}" aria-label="Edit ${esc(p.t)}">Edit</a><button data-act="copy" data-id="${p.id}" aria-label="Duplicate ${esc(p.t)}">Duplicate</button>${state=='Changed by you'?`<button data-act="orig" data-id="${p.id}" aria-label="Undo changes to ${esc(p.t)}">Restore original</button>`:''}<button data-act="del" data-id="${p.id}" aria-label="Delete ${esc(p.t)}">Delete</button></div></div>`}).join('')||'<p>No piece matches that search.</p>';
+  $('#rows').innerHTML=L.map(p=>{const state=own(p.id)?'Added by you':'';return `<div class="row"><div><b>${esc(p.t)}</b><span>${esc(p.by)}</span></div><span>${esc(p.col)}, ${pretty(p.k)}${plays(p)?'':', no notes'}${state?`<br><em>${state}</em>`:''}</span><div class="acts"><a href="#${p.id}" aria-label="Edit ${esc(p.t)}">Edit</a><button data-act="copy" data-id="${p.id}" aria-label="Duplicate ${esc(p.t)}">Duplicate</button><button data-act="del" data-id="${p.id}" aria-label="Delete ${esc(p.t)}">Delete</button></div></div>`}).join('')||'<p>No piece matches that search.</p>';
   const G=every().filter(p=>gone.has(p.id));
   $('#gone').innerHTML=G.length?`<h2>Deleted pieces</h2><p>These are hidden from the pieces page. You can bring any of them back.</p><div class="shelf">${G.map(p=>`<div class="row"><div><b>${esc(p.t)}</b><span>${esc(p.by)}</span></div><span>${esc(p.col)}</span><div class="acts"><button data-act="back" data-id="${p.id}" aria-label="Restore ${esc(p.t)}">Restore</button>${own(p.id)?`<button data-act="kill" data-id="${p.id}" aria-label="Delete ${esc(p.t)} for good">Delete for good</button>`:''}</div></div>`).join('')}</div>`:''}
 const freeId=t=>{const b=plain(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'piece',U=new Set(every().map(p=>p.id));let id=b,n=2;while(U.has(id)||id=='new')id=b+'-'+n++;return id};
 let armed='';
 shelf.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act,s=load(),p=every().find(p=>p.id==id);let msg='';
-  if((a=='kill'||a=='orig')&&armed!=a+id){armed=a+id;b.textContent=a=='kill'?'Press again to delete for good':'Press again to lose your changes';return}armed='';
+  if(a=='kill'&&armed!=a+id){armed=a+id;b.textContent='Press again to delete for good';return}armed='';
   if(a=='copy'){const c=structuredClone(p);c.id=freeId(p.t+' copy');c.t=p.t+' (copy)';s.pieces[c.id]=c;msg=`Made “${c.t}”.`}
   if(a=='del'){s.removed.push(id);msg=`Deleted “${p.t}”. You can restore it from the end of this page.`}
   if(a=='back'){s.removed=s.removed.filter(x=>x!=id);msg=`Restored “${p.t}”.`}
-  if(a=='orig'){delete s.pieces[id];msg='The original version is back.'}
   if(a=='kill'){delete s.pieces[id];s.removed=s.removed.filter(x=>x!=id);msg=`“${p.t}” is gone for good.`}
   said(save(s)?msg:FULL);rows()});
 $('#q').oninput=rows;$('#new').onclick=()=>location.hash='new';
-
-/* ---------- Sharing with other devices ---------- */
-if(SYNC.github)$('#where').innerHTML='Changes made on this address stay in this browser. To change the pieces for everyone, start <b>start.bat</b> on your computer and use <a href="http://localhost:8000/editor.html">the editor there</a>.';
-addEventListener('sync',()=>{if(SYNC.on)$('#where').textContent=SYNC.error||'Everyone who opens this site can edit, and changes show on every device.';status()});
 
 /* ---------- Notes ---------- */
 const T=1/3,isT=n=>Math.abs(n.d-T)<1e-6,EPS=1e-3,note=(ps,d,x)=>({ps,d,v:6,...x}),make=(step,alt=0)=>{const l=LET[step%7];return parseNote(l+(alt>0?'#':alt<0?'b':'')+Math.floor(step/7))};
@@ -64,8 +59,9 @@ const LENS=[[4,'Whole'],[2,'Half'],[1,'Quarter'],[.5,'Eighth'],[.25,'Sixteenth']
 const WORDS=['dolce','cantabile','espressivo','legato','leggiero','con brio','con moto','maestoso','pizz.','arco','rit.','rall.','accel.','a tempo','Andante','Moderato','Allegro','Adagio','Largo','Presto'];
 function open(id){const p=id=='new'?null:every().find(p=>p.id==id);if(id!='new'&&!p){location.hash='';return}
   D=from(p||{t:'',by:'',col:'My pieces',k:'C major',time:[4,4],bpm:90,st:'Ballad',lv:[1,1,1],pat:'broken'});undo=[];redo=[];dirty=false;typed='';reason='';seen=stored(id);first=id=='new'?null:{snap:snap(),was:load().pieces[id]};lane='m';ver='main';mode=D.m.length?'move':'add';sel=anchor=D.m.length?0:-1;len=1;dot=trip=false;desk.dataset.id=id;
-  desk.innerHTML=`<div class="deskbar bar"><button data-do="leave">All pieces</button><span class="state" aria-live="polite"></span></div>
+  desk.innerHTML=`<div class="deskbar bar"><button data-do="leave">All pieces</button><button class="alt" data-do="share">Share this edit</button><span class="state" aria-live="polite"></span></div>
   <div class="ask" hidden><b></b><div class="bar"><button data-do="stay">Keep editing</button><button class="alt" data-do="drop">Leave without saving</button></div></div>
+  <div class="code" id="code" hidden><p aria-live="polite"></p><textarea readonly spellcheck="false" aria-label="Code of this piece"></textarea></div>
   <h2>${p?esc(p.t):'New piece'}</h2>${p&&!plays(p)?`<p>This entry has details only. If you write notes here, they replace the warm-up on the pieces page in this browser.</p>`:''}<p class="warn" id="warn" role="alert"></p>
   <div class="info" style="margin-top:18px">
    ${field('t','Title','f6','maxlength="200"')}${field('by','Composer or artist','f6','maxlength="200"')}
@@ -149,11 +145,10 @@ function play(here){stop();playing=true;$('[data-do="play"]',desk).textContent='
    touch() marks a change and saves it a moment later. The pieces page, if it is open, hears about it and redraws. */
 let timer=0,first=null,reason='',typed='',seen='';
 const stored=id=>JSON.stringify(every().find(p=>p.id==id))||'';
-// the library changed in another tab or on another device: show it, unless this piece has newer changes here
+// the library changed in another tab: show it, unless this piece has newer changes here
 function outside(){if(!shelf.hidden)return rows();const id=desk.dataset.id;if(!D||dirty||id=='new'||stored(id)==seen)return;if(!stored(id)){location.hash='';return}stop();const y=scrollY,o={sel,anchor,mode,len,dot,trip,lane,ver};open(id);({sel,anchor,mode,len,dot,trip,lane,ver}=o);facts();draw();scrollTo({top:y,behavior:'instant'})}
-const shared=()=>SYNC.github?'Saved in this browser only.':!SYNC.on?'All changes saved.':SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
-function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`${shared()} <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
-const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(keep,350)};
+function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`Saved in this browser. <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
+const touch=()=>{dirty=true;$('#code').hidden=true;clearTimeout(timer);timer=setTimeout(keep,350)};
 const problem=()=>!D.t.trim()?'Give the piece a title.':!D.lv.some(Boolean)?'Choose a level for at least one instrument, or the piece will not appear anywhere.':D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src)?'The link must start with https:// and have no spaces.':'';
 // now: do not wait for the title of a new piece to be finished; leaving: the address already belongs to another page
 function keep(now,leaving){clearTimeout(timer);if(!D||!dirty)return true;const old=desk.dataset.id;reason=problem();if(reason){status();return false}
@@ -165,10 +160,16 @@ function keep(now,leaving){clearTimeout(timer);if(!D||!dirty)return true;const o
     s.pieces[id]=c}
   s.removed=s.removed.filter(x=>x!=id);if(!save(s)){reason=FULL;status();return false}
   dirty=false;seen=stored(id);desk.dataset.id=id;if(old=='new'&&!leaving)history.replaceState(null,'',location.href.split('#')[0]+'#'+id);if(!leaving)document.title='Edit '+D.t;$('h2',desk).textContent=D.t;$('.ask',desk).hidden=true;status();return true}
+async function share(){if(!keep(true))return $('.state',desk).scrollIntoView({block:'nearest'});const id=desk.dataset.id,box=$('#code'),say=$('p',box),area=$('textarea',box);
+  if(id=='new'){$('.state',desk).textContent='Write something first, then share it.';return}
+  const p=every().find(p=>p.id==id),name=plays(p)?'PIECES':'SONGS',where=own(id)?`Paste it into ${name} in pieces-data.js, after the last piece, with a comma between the two.`:`In pieces-data.js, find id: '${id}' and paste this over that whole piece, from { to }.`;
+  area.value=LIB.code(p);box.hidden=false;area.style.height='auto';area.style.height=Math.min(area.scrollHeight+4,420)+'px';let ok=false;
+  try{await navigator.clipboard.writeText(area.value);ok=true}catch{area.focus({preventScroll:true});area.select();try{ok=document.execCommand('copy')}catch{}}
+  say.textContent=(ok?'Copied. ':'Copy the code below. ')+where;box.scrollIntoView({block:'nearest'})}
 const askLeave=()=>{const a=$('.ask',desk);$('b',a).textContent='This piece is not saved yet. '+reason;a.hidden=false;a.scrollIntoView({block:'center'});$('button',a).focus({preventScroll:true})};
 
 desk.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const v=b.dataset.v,a=b.dataset.do;if(playing&&a!='play')stop();
-  const go={leave(){if(keep(true))location.hash='';else askLeave()},drop(){dirty=false;clearTimeout(timer);location.hash=''},stay(){$('.ask',desk).hidden=true},
+  const go={share,leave(){if(keep(true))location.hash='';else askLeave()},drop(){dirty=false;clearTimeout(timer);location.hash=''},stay(){$('.ask',desk).hidden=true},
     undo(){step(undo,redo)},redo(){step(redo,undo)},mode(){mode=v;draw()},lane(){lane=v;sel=anchor=lanes().length-1;if(mode=='move'&&lanes().length)sel=anchor=0;draw()},ver(){ver=v;lane='m';sel=anchor=src().m.length?0:-1;facts();draw()},novi(){change(()=>{D.vi=null;ver='main';sel=anchor=-1});facts()},
     own(){change(()=>{const P=geo.parts[1].notes;D.l=fold(P).map(n=>({...n}));lane='l';sel=anchor=D.l.length?0:-1})},
     len(){if(mode=='move')resize(+v);else{len=+v;trip=false;if(len==4||len==.25)dot=false;draw()}},dot(){if(mode=='move'){const n=lanes()[sel];if(!n||isT(n))return;const base=LENS.find(([d])=>Math.abs(n.d-d*1.5)<1e-6);if(base)resize(base[0]);else if(n.d<4&&n.d>.25&&LENS.some(([d])=>d==n.d))resize(n.d*1.5)}else{if(len==4||len==.25)return $('.out',desk).textContent='Only half, quarter and eighth notes can be dotted here.';dot=!dot;trip=false;draw()}},
@@ -218,6 +219,6 @@ addEventListener('keydown',e=>{if(!D||desk.hidden||/INPUT|SELECT|TEXTAREA|SUMMAR
 let leaving=false;
 function route(){const id=location.hash.slice(1);if(leaving){leaving=false;return}if(D&&!desk.hidden&&id!=desk.dataset.id&&!keep(true,true)){leaving=true;location.hash=desk.dataset.id;askLeave();return}
   if(D&&!desk.hidden)stop();shelf.hidden=!!id;desk.hidden=!id;if(id){open(id);if(!desk.hidden&&D)desk.scrollIntoView({behavior:'instant'})}else{D=null;desk.innerHTML='';rows()}document.title=id?(D?.t?`Edit ${D.t}`:'New piece'):'Edit pieces'}
-addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library')outside()});addEventListener('library',outside);let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
+addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library')outside()});let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
 window.EDITOR={from,pieceOf,get D(){return D},set D(v){D=v},get sel(){return sel},get dirty(){return dirty},keep,open,expand};
 }

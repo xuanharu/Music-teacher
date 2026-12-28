@@ -93,18 +93,26 @@ function perform(it,f){const P=it.parts,per=perOf(it.time),up=it.up||0,u=4/it.ti
    saved = {pieces: {id: piece}, removed: [ids]}. A built-in piece that you edit is stored whole under its own id. */
 const BUILTIN=[...PIECES,...SONGS],own=id=>!BUILTIN.some(p=>p.id==id);
 const load=()=>{try{const s=JSON.parse(store.get('library'))||{};return {pieces:s.pieces||{},removed:Array.isArray(s.removed)?s.removed:[]}}catch{return {pieces:{},removed:[]}}};
-const hook={}; // sync.js listens here for changes to share
-const save=s=>{const t=JSON.stringify(s);hook.before?.(load(),s);store.set('library',t);const ok=store.get('library')==t;if(ok)hook.after?.();return ok};
+const save=s=>{const t=JSON.stringify(s);store.set('library',t);return store.get('library')==t};
 const every=()=>{const s=load();return [...BUILTIN.map(p=>s.pieces[p.id]||p),...Object.values(s.pieces).filter(p=>own(p.id))]};
 const all=()=>{const gone=new Set(load().removed);return every().filter(p=>!gone.has(p.id))};
 const KEYS=['C','G','D','A','E','B','F#','F','Bb','Eb','Ab','Db','Gb'].map(k=>k+' major').concat(['A','E','B','F#','C#','G#','D','G','C','F','Bb','Eb'].map(k=>k+' minor'));
 const METERS=['2/4','3/4','4/4','2/2','5/4','3/8','6/8','9/8','12/8'],PATS={block:'Held chords',broken:'Broken chords',march:'March (bass, chord)',waltz:'Waltz (bass, chord, chord)',rock:'Rocking, for 6/8'};
 // Checks a piece that comes from a file, and keeps only the parts that make sense
 function clean(p){if(!p||typeof p!='object'||!/^[\w-]{1,80}$/.test(p.id)||typeof p.t!='string'||!p.t.trim())return null;const str=(v,n=200)=>typeof v=='string'?v.slice(0,n):'',num=(v,a,b)=>Number.isFinite(+v)&&v!=null?Math.max(a,Math.min(b,+v)):undefined;
-  const tok=/^(r|[A-G][#b]?[1-7](\+[A-G][#b]?[1-7])*):(4|3|2|1\.5|1|0?\.75|0?\.5|0?\.25|T)(\/[\w]*(\{[^{}\s]*\})?)?$/,seq=s=>{const a=str(s,60000).split(/\s+/).filter(Boolean);return a.length&&a.every(x=>tok.test(x))?a.join(' '):undefined},chs=s=>{const a=str(s,20000).split(/\s+/).filter(Boolean);return a.length&&a.every(x=>{const [c,b]=x.split(':');return (c=='N'||isChord(c))&&+b>0&&+b<=16&&+b*2%1==0})?a.join(' '):undefined};
+  const tok=/^(r|[A-G][#b]?[1-7](\+[A-G][#b]?[1-7])*):(4|3|2|1\.5|1|0?\.75|0?\.5|0?\.25|T)(\/[\w]*(\{[^{}\s]*\})?)?$/,seq=s=>{const a=str(s,60000).split(/\s+/).filter(Boolean);return a.length&&a.every(x=>tok.test(x))?a.join(' ').replace(/:0\./g,':.'):undefined},chs=s=>{const a=str(s,20000).split(/\s+/).filter(Boolean);return a.length&&a.every(x=>{const [c,b]=x.split(':');return (c=='N'||isChord(c))&&+b>0&&+b<=16&&+b*2%1==0})?a.join(' ').replace(/:0\./g,':.'):undefined};
   const time=Array.isArray(p.time)&&METERS.includes(p.time.join('/'))?p.time.map(Number):[4,4],o={id:p.id,t:str(p.t).trim(),by:str(p.by),also:str(p.also),col:str(p.col,60)||'My pieces',k:KEYS.includes(p.k)?p.k:'C major',time,up:Math.round((num(p.up,0,perOf(time)-.5)||0)*2)/2||undefined,bpm:num(p.bpm,30,200),st:str(p.st,60),say:str(p.say,1000),lv:[0,1,2].map(i=>{const v=p.lv?.[i];return v>=1&&v<=5?Math.round(v):null}),m:seq(p.m),l:seq(p.l),ch:chs(p.ch),pat:PATS[p.pat]?p.pat:'block'};
   if(/^https:\/\/[^\s"<>]+$/.test(p.src||''))o.src=p.src;if(p.vi&&seq(p.vi.m))o.vi={k:KEYS.includes(p.vi.k)?p.vi.k:o.k,m:seq(p.vi.m),ch:chs(p.vi.ch)};
   if(p.marks&&typeof p.marks=='object'){const mk={};for(const [b,m] of Object.entries(p.marks))if(/^\d{1,4}$/.test(b)&&m&&typeof m=='object'){const x={};for(const f of ['rs','re','seg','coda','toc','fine'])if(m[f])x[f]=1;if(m.end==1||m.end==2)x.end=+m.end;if(/^D[CS][FC]?$/.test(m.go||''))x.go=m.go;if(Object.keys(x).length)mk[b]=x}if(Object.keys(mk).length)o.marks=mk}
   if(!o.m)delete o.l;for(const k in o)if(o[k]===undefined||o[k]==='')delete o[k];return o}
-return {LEVELS,KEYS,METERS,PATS,pretty,plain,sig,isChord,chords,accompany,warmup,build,road,perform,plays,perOf,lenOf,target,padTo,bits,DUR,BUILTIN,own,load,save,hook,every,all,clean,mover,keyFor};
+// is this exactly what pieces-data.js already says?
+const matches=p=>{const b=BUILTIN.find(b=>b.id==p.id);return !!b&&JSON.stringify(clean(b))==JSON.stringify(clean(p))};
+// an edit that has been copied into pieces-data.js needs no copy in the browser any more
+{const s=load(),done=Object.keys(s.pieces).filter(id=>matches(s.pieces[id]));if(done.length){done.forEach(id=>delete s.pieces[id]);save(s)}}
+// a piece written the way pieces-data.js writes it
+const ORDER=['id','t','by','also','col','k','time','up','grp','bpm','st','lv','pat','say','m','l','ch','vi','marks','src'];
+function code(p){const q=clean(p),b=BUILTIN.find(b=>b.id==p.id);if(b?.grp&&b.time.join()==q.time.join())q.grp=b.grp;if(!q.m)delete q.pat;
+  const v=x=>typeof x=='string'?"'"+x.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n')+"'":Array.isArray(x)?'['+x.map(v).join(', ')+']':x&&typeof x=='object'?'{ '+Object.entries(x).filter(e=>e[1]!==undefined).map(([k,y])=>k+': '+v(y)).join(', ')+' }':String(x);
+  return '{\n'+ORDER.filter(k=>q[k]!==undefined).map(k=>'        '+k+': '+v(q[k])).join(',\n')+'\n    }'}
+return {matches,code,LEVELS,KEYS,METERS,PATS,pretty,plain,sig,isChord,chords,accompany,warmup,build,road,perform,plays,perOf,lenOf,target,padTo,bits,DUR,BUILTIN,own,load,save,every,all,clean,mover,keyFor};
 })();
