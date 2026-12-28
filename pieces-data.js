@@ -501,6 +501,21 @@ const PIECES = [{
         ch: 'N:.5 Eb:6 C7:3 Fm:3 Bb7:3 Eb:1.5 Cm:1.5',
         vi: { k: 'D major', m: 'A4:.5 F#5:2 E5:.5 F#5:.5 E5:1.5 D5:1 A4:.5 F#5:1 B4:.5 B5:1 F#5:.5 A5:1.5 G5:1 F#5:.5 E5:1.5 F#5:1 C#5:.5 D5:1.5 B4:1.5', ch: 'N:.5 D:6 B7:3 Em:3 A7:3 D:1.5 Bm:1.5' }
     },
+    {
+        id: 'ode-to-joy-full-version',
+        t: 'Ode to Joy - full version',
+        by: 'Ludwig van Beethoven',
+        col: 'Classical',
+        k: 'D major',
+        time: [4, 4],
+        bpm: 120,
+        st: 'Hymn',
+        lv: [2, 2, 2],
+        pat: 'broken',
+        say: 'The full version of Ode to Joy by Ludwig van Beethoven',
+        m: 'F#5:2 G5:1 A5:1 A5:1 G5:1 F#5:1 E5:1 D5:2 E5:1 F#5:1 F#5:1.5 E5:.5 E5:2 F#5:2 G5:1 A5:1 A5:1 G5:1 F#5:1 E5:1 D5:2 E5:1 F#5:1 F#5:1.5 D5:.5 D5:2 E5:2 F#5:1 D5:1 E5:1 F#5:.5 G5:.5 F#5:1 D5:1 E5:1 F#5:.5 G5:.5 F#5:1 E5:1 D5:1 E5:1 A4:1 F#5:1/{S=1} F#5:1/{E=1} F#5:1 G5:1 A5:1 A5:1 G5:1 F#5:1 E5:1 D5:2 E5:1 F#5:1 E5:1.5 D5:.5 D5:1 A5:1',
+        l: 'F#2:2 G2:1 A2:1 A2:1 G2:1 F#2:1 E2:1 D2:2 E2:1 F#2:1 F#2:1.5 E2:.5 E2:2 F#2:2 G2:1 A2:1 A2:1 G2:1 F#2:1 E2:1 D2:2 E2:1 F#2:1 E2:1.5 D2:.5 D2:2 E2:2 F#2:1 D2:1 E2:1 F#2:.5 G2:.5 F#2:1 D2:1 E2:1 F#2:.5 G2:.5 F#2:1 E2:1 D2:1 E2:1 A1:1 F#2:1/{S=1} F#2:1/{E=1} F#2:1 G2:1 A2:1 A2:1 G2:1 F#2:1 E2:1 D2:2 E2:1 F#2:1 E2:1.5 F#2:.5 F#2:1 A2:1/{S=1} A2:2/{E=1}'
+    },
 ];
 const HAC = 'https://hopamchuan.com/song/';
 /* src: where the key and rhythm come from. lv is our estimate for a typical simplified arrangement. */
