@@ -84,6 +84,6 @@ let known=store.get('library');
 function refresh(){const now=store.get('library');if(now==known)return;known=now;const id=location.hash.slice(1),was=JSON.stringify(ALL.find(p=>p.id==id));ALL=all();cols();const p=ALL.find(p=>p.id==id);
   if(!p||$('#piece').hidden)return route();if(JSON.stringify(p)==was)return;
   const y=scrollY,st=player?.now();player?.close();player=null;document.title=p.t+', Pieces';open(p,st);scrollTo({top:y,behavior:'instant'})}
-addEventListener('storage',e=>{if(e.key=='library'||e.key==null)refresh()});addEventListener('pageshow',refresh);addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('storage',e=>{if(e.key=='library'||e.key==null)refresh()});addEventListener('library',refresh);addEventListener('pageshow',refresh);addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.PIECEBUILD={get ALL(){return ALL},build,TABS};
 }

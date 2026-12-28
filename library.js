@@ -93,7 +93,8 @@ function perform(it,f){const P=it.parts,per=perOf(it.time),up=it.up||0,u=4/it.ti
    saved = {pieces: {id: piece}, removed: [ids]}. A built-in piece that you edit is stored whole under its own id. */
 const BUILTIN=[...PIECES,...SONGS],own=id=>!BUILTIN.some(p=>p.id==id);
 const load=()=>{try{const s=JSON.parse(store.get('library'))||{};return {pieces:s.pieces||{},removed:Array.isArray(s.removed)?s.removed:[]}}catch{return {pieces:{},removed:[]}}};
-const save=s=>{const t=JSON.stringify(s);store.set('library',t);return store.get('library')==t};
+const hook={}; // sync.js listens here for changes to share
+const save=s=>{const t=JSON.stringify(s);hook.before?.(load(),s);store.set('library',t);const ok=store.get('library')==t;if(ok)hook.after?.();return ok};
 const every=()=>{const s=load();return [...BUILTIN.map(p=>s.pieces[p.id]||p),...Object.values(s.pieces).filter(p=>own(p.id))]};
 const all=()=>{const gone=new Set(load().removed);return every().filter(p=>!gone.has(p.id))};
 const KEYS=['C','G','D','A','E','B','F#','F','Bb','Eb','Ab','Db','Gb'].map(k=>k+' major').concat(['A','E','B','F#','C#','G#','D','G','C','F','Bb','Eb'].map(k=>k+' minor'));
@@ -105,5 +106,5 @@ function clean(p){if(!p||typeof p!='object'||!/^[\w-]{1,80}$/.test(p.id)||typeof
   if(/^https:\/\/[^\s"<>]+$/.test(p.src||''))o.src=p.src;if(p.vi&&seq(p.vi.m))o.vi={k:KEYS.includes(p.vi.k)?p.vi.k:o.k,m:seq(p.vi.m),ch:chs(p.vi.ch)};
   if(p.marks&&typeof p.marks=='object'){const mk={};for(const [b,m] of Object.entries(p.marks))if(/^\d{1,4}$/.test(b)&&m&&typeof m=='object'){const x={};for(const f of ['rs','re','seg','coda','toc','fine'])if(m[f])x[f]=1;if(m.end==1||m.end==2)x.end=+m.end;if(/^D[CS][FC]?$/.test(m.go||''))x.go=m.go;if(Object.keys(x).length)mk[b]=x}if(Object.keys(mk).length)o.marks=mk}
   if(!o.m)delete o.l;for(const k in o)if(o[k]===undefined||o[k]==='')delete o[k];return o}
-return {LEVELS,KEYS,METERS,PATS,pretty,plain,sig,isChord,chords,accompany,warmup,build,road,perform,plays,perOf,lenOf,target,padTo,bits,DUR,BUILTIN,own,load,save,every,all,clean,mover,keyFor};
+return {LEVELS,KEYS,METERS,PATS,pretty,plain,sig,isChord,chords,accompany,warmup,build,road,perform,plays,perOf,lenOf,target,padTo,bits,DUR,BUILTIN,own,load,save,hook,every,all,clean,mover,keyFor};
 })();

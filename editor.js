@@ -24,6 +24,16 @@ shelf.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   said(save(s)?msg:FULL);rows()});
 $('#q').oninput=rows;$('#new').onclick=()=>location.hash='new';
 
+/* ---------- Sharing with other devices ---------- */
+let notice='';
+function cloud(){if(!SYNC.on)return;const box=$('#cloud'),n=SYNC.waiting(),inn=SYNC.signedIn(),kind=(inn?'in':'out')+(n>0),few=n==1?'1 changed piece is':n+' changed pieces are';$('#where').textContent='Once you are signed in, your changes show on every device.';
+  if(box.dataset.kind!=kind){const typedIn=$$('input',box).map(i=>i.value);box.dataset.kind=kind;box.innerHTML=inn?`<p class="how" aria-live="polite"></p><div class="bar"><button class="alt" data-cloud="out">Sign out</button></div>`
+    :`<p class="how" aria-live="polite"></p><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><div class="bar"><button>Sign in</button></div></form>${n?'<div class="bar"><button class="alt" data-cloud="drop">Drop them and use the shared version</button></div>':''}`;$$('input',box).forEach((i,j)=>i.value=typedIn[j]||'')}
+  const t=inn?SYNC.error||(n?`Sending ${n} ${n==1?'piece':'pieces'} to your other devices…`:'You are signed in. Your changes show on every device.'):notice||(n?`${few} only on this device. Sign in to share ${n==1?'it':'them'}.`:'Sign in to show your changes on every device.');if($('.how',box).textContent!=t)$('.how',box).textContent=t}
+$('#cloud').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=$('button',f);b.disabled=true;notice='';const {email,password}=f.elements;notice=await SYNC.signIn(email.value.trim(),password.value);b.disabled=false;cloud();status()});
+$('#cloud').addEventListener('click',e=>{const b=e.target.closest('[data-cloud]');if(!b)return;if(b.dataset.cloud=='out')SYNC.signOut();else if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to lose the changes made here'}else SYNC.discard()});
+addEventListener('sync',()=>{cloud();status()});
+
 /* ---------- Notes ---------- */
 const T=1/3,isT=n=>Math.abs(n.d-T)<1e-6,EPS=1e-3,note=(ps,d,x)=>({ps,d,v:6,...x}),make=(step,alt=0)=>{const l=LET[step%7];return parseNote(l+(alt>0?'#':alt<0?'b':'')+Math.floor(step/7))};
 const LOW=7,HIGH=55,keyAlt=(step,k)=>{const n=sig(k);return (n>0?'FCGDAEB':'BEADGCF').slice(0,Math.abs(n)).includes(LET[step%7])?n>0?1:-1:0};
@@ -59,7 +69,7 @@ const btn=(a,v,t,title)=>`<button data-do="${a}" data-v="${v}" ${title?`title="$
 const LENS=[[4,'Whole'],[2,'Half'],[1,'Quarter'],[.5,'Eighth'],[.25,'Sixteenth']],ROOTS=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'],TYPES=[['','major'],['m','minor'],['7','7'],['m7','m7'],['maj7','maj7'],['6','6'],['m6','m6'],['sus2','sus2'],['sus4','sus4'],['add9','add9'],['dim','dim'],['dim7','dim7'],['m7b5','m7♭5'],['aug','aug']];
 const WORDS=['dolce','cantabile','espressivo','legato','leggiero','con brio','con moto','maestoso','pizz.','arco','rit.','rall.','accel.','a tempo','Andante','Moderato','Allegro','Adagio','Largo','Presto'];
 function open(id){const p=id=='new'?null:every().find(p=>p.id==id);if(id!='new'&&!p){location.hash='';return}
-  D=from(p||{t:'',by:'',col:'My pieces',k:'C major',time:[4,4],bpm:90,st:'Ballad',lv:[1,1,1],pat:'broken'});undo=[];redo=[];dirty=false;typed='';reason='';first=id=='new'?null:{snap:snap(),was:load().pieces[id]};lane='m';ver='main';mode=D.m.length?'move':'add';sel=anchor=D.m.length?0:-1;len=1;dot=trip=false;desk.dataset.id=id;
+  D=from(p||{t:'',by:'',col:'My pieces',k:'C major',time:[4,4],bpm:90,st:'Ballad',lv:[1,1,1],pat:'broken'});undo=[];redo=[];dirty=false;typed='';reason='';seen=stored(id);first=id=='new'?null:{snap:snap(),was:load().pieces[id]};lane='m';ver='main';mode=D.m.length?'move':'add';sel=anchor=D.m.length?0:-1;len=1;dot=trip=false;desk.dataset.id=id;
   desk.innerHTML=`<div class="deskbar bar"><button data-do="leave">All pieces</button><span class="state" aria-live="polite"></span></div>
   <div class="ask" hidden><b></b><div class="bar"><button data-do="stay">Keep editing</button><button class="alt" data-do="drop">Leave without saving</button></div></div>
   <h2>${p?esc(p.t):'New piece'}</h2>${p&&!plays(p)?`<p>This entry has details only. If you write notes here, they replace the warm-up on the pieces page in this browser.</p>`:''}<p class="warn" id="warn" role="alert"></p>
@@ -143,8 +153,12 @@ const stop=()=>{halt?.();halt=null;playing=null;$$('.n.cur',desk).forEach(g=>g.c
 function play(here){stop();playing=true;$('[data-do="play"]',desk).textContent='Stop';const it=geo;halt=perform(it,{speed:()=>D.bpm||90,vol:i=>i?.42:.85,from:here?posOf(Math.min(sel,anchor)):0,end:()=>{stop();draw()},step:t=>{let g0;$$('.n',desk).forEach(g=>{const n=it.parts[g.dataset.p].notes[g.dataset.i],c=n.pos<=t+EPS&&n.pos+n.d>t+EPS;g.classList.toggle('cur',c);if(c&&!g0)g0=g});if(g0)show(g0)}})}
 /* ---------- Saving by itself ----------
    touch() marks a change and saves it a moment later. The pieces page, if it is open, hears about it and redraws. */
-let timer=0,first=null,reason='',typed='';
-function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`All changes saved. <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
+let timer=0,first=null,reason='',typed='',seen='';
+const stored=id=>JSON.stringify(every().find(p=>p.id==id))||'';
+// the library changed in another tab or on another device: show it, unless this piece has newer changes here
+function outside(){if(!shelf.hidden)return rows();const id=desk.dataset.id;if(!D||dirty||id=='new'||stored(id)==seen)return;if(!stored(id)){location.hash='';return}stop();const y=scrollY,o={sel,anchor,mode,len,dot,trip,lane,ver};open(id);({sel,anchor,mode,len,dot,trip,lane,ver}=o);facts();draw();scrollTo({top:y,behavior:'instant'})}
+const shared=()=>!SYNC.on?'All changes saved.':!SYNC.signedIn()?(SYNC.waiting()?'Saved on this device only. Sign in under “All pieces” to share it.':'All changes saved.'):SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
+function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`${shared()} <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
 const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(keep,350)};
 const problem=()=>!D.t.trim()?'Give the piece a title.':!D.lv.some(Boolean)?'Choose a level for at least one instrument, or the piece will not appear anywhere.':D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src)?'The link must start with https:// and have no spaces.':'';
 // now: do not wait for the title of a new piece to be finished; leaving: the address already belongs to another page
@@ -156,7 +170,7 @@ function keep(now,leaving){clearTimeout(timer);if(!D||!dirty)return true;const o
     const was=every().find(p=>p.id==id);if(was&&(was.k!=c.k||was.vi?.k!=c.vi?.k))store.set('key-'+id,''); // show the new key, not one picked earlier
     s.pieces[id]=c}
   s.removed=s.removed.filter(x=>x!=id);if(!save(s)){reason=FULL;status();return false}
-  dirty=false;desk.dataset.id=id;if(old=='new'&&!leaving)history.replaceState(null,'',location.href.split('#')[0]+'#'+id);if(!leaving)document.title='Edit '+D.t;$('h2',desk).textContent=D.t;$('.ask',desk).hidden=true;status();return true}
+  dirty=false;seen=stored(id);desk.dataset.id=id;if(old=='new'&&!leaving)history.replaceState(null,'',location.href.split('#')[0]+'#'+id);if(!leaving)document.title='Edit '+D.t;$('h2',desk).textContent=D.t;$('.ask',desk).hidden=true;status();return true}
 const askLeave=()=>{const a=$('.ask',desk);$('b',a).textContent='This piece is not saved yet. '+reason;a.hidden=false;a.scrollIntoView({block:'center'});$('button',a).focus({preventScroll:true})};
 
 desk.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const v=b.dataset.v,a=b.dataset.do;if(playing&&a!='play')stop();
@@ -210,6 +224,6 @@ addEventListener('keydown',e=>{if(!D||desk.hidden||/INPUT|SELECT|TEXTAREA|SUMMAR
 let leaving=false;
 function route(){const id=location.hash.slice(1);if(leaving){leaving=false;return}if(D&&!desk.hidden&&id!=desk.dataset.id&&!keep(true,true)){leaving=true;location.hash=desk.dataset.id;askLeave();return}
   if(D&&!desk.hidden)stop();shelf.hidden=!!id;desk.hidden=!id;if(id){open(id);if(!desk.hidden&&D)desk.scrollIntoView({behavior:'instant'})}else{D=null;desk.innerHTML='';rows()}document.title=id?(D?.t?`Edit ${D.t}`:'New piece'):'Edit pieces'}
-addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library'&&!shelf.hidden)rows()});let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
+addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library')outside()});addEventListener('library',outside);let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();cloud();
 window.EDITOR={from,pieceOf,get D(){return D},set D(v){D=v},get sel(){return sel},get dirty(){return dirty},keep,open,expand};
 }

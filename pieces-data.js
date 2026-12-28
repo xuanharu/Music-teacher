@@ -15,7 +15,7 @@ const PIECES = [{
         time: [4, 4],
         bpm: 72,
         st: 'Exercise',
-        lv: [null, 1, 1],
+        lv: [1, 1, 1],
         pat: 'block',
         say: 'Long, slow bows on E, A, D and G, with no left-hand fingers. Keep the bow halfway between the bridge and the fingerboard.',
         m: 'E5:2 E5:2 A4:2 A4:2 D4:2 D4:2 G3:2 G3:2',

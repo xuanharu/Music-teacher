@@ -26,13 +26,14 @@
             <h1>Edit your pieces</h1>
             <div>
                 <p>Write a new piece note by note, or change anything on the pieces page. Every change is saved as you make it and shows there straight away.</p>
-                <p>Changes are kept in this browser, on this computer. Clearing the browser’s data removes them.</p>
+                <p id="where">Changes are kept in this browser, on this computer. Clearing the browser’s data removes them.</p>
             </div>
         </div>
     </header>
 
     <main>
         <section id="shelf">
+            <div id="cloud"></div>
             <div class="filters"><label class="search">Search <input type="search" id="q" placeholder="Title, composer or collection" autocomplete="off"></label>
                 <div class="bar"><button id="new">Add a new piece</button></div>
             </div>
@@ -52,6 +53,8 @@
     <script src="music.js"></script>
     <script src="pieces-data.js"></script>
     <script src="library.js"></script>
+    <script src="sync-config.js"></script>
+    <script src="sync.js"></script>
     <script src="editor.js"></script>
 </body>
 
