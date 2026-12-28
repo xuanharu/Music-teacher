@@ -25,14 +25,7 @@ shelf.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
 $('#q').oninput=rows;$('#new').onclick=()=>location.hash='new';
 
 /* ---------- Sharing with other devices ---------- */
-let notice='';
-function cloud(){if(!SYNC.on)return;const box=$('#cloud'),n=SYNC.waiting(),inn=SYNC.signedIn(),kind=(inn?'in':'out')+(n>0),few=n==1?'1 changed piece is':n+' changed pieces are';$('#where').textContent='Once you are signed in, your changes show on every device.';
-  if(box.dataset.kind!=kind){const typedIn=$$('input',box).map(i=>i.value);box.dataset.kind=kind;box.innerHTML=inn?`<p class="how" aria-live="polite"></p><div class="bar"><button class="alt" data-cloud="out">Sign out</button></div>`
-    :`<p class="how" aria-live="polite"></p><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><div class="bar"><button>Sign in</button></div></form>${n?'<div class="bar"><button class="alt" data-cloud="drop">Drop them and use the shared version</button></div>':''}`;$$('input',box).forEach((i,j)=>i.value=typedIn[j]||'')}
-  const t=inn?SYNC.error||(n?`Sending ${n} ${n==1?'piece':'pieces'} to your other devices…`:'You are signed in. Your changes show on every device.'):notice||(n?`${few} only on this device. Sign in to share ${n==1?'it':'them'}.`:'Sign in to show your changes on every device.');if($('.how',box).textContent!=t)$('.how',box).textContent=t}
-$('#cloud').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=$('button',f);b.disabled=true;notice='';const {email,password}=f.elements;notice=await SYNC.signIn(email.value.trim(),password.value);b.disabled=false;cloud();status()});
-$('#cloud').addEventListener('click',e=>{const b=e.target.closest('[data-cloud]');if(!b)return;if(b.dataset.cloud=='out')SYNC.signOut();else if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to lose the changes made here'}else SYNC.discard()});
-addEventListener('sync',()=>{cloud();status()});
+addEventListener('sync',()=>{if(SYNC.on)$('#where').textContent=SYNC.error||'Everyone who opens this site can edit, and changes show on every device.';status()});
 
 /* ---------- Notes ---------- */
 const T=1/3,isT=n=>Math.abs(n.d-T)<1e-6,EPS=1e-3,note=(ps,d,x)=>({ps,d,v:6,...x}),make=(step,alt=0)=>{const l=LET[step%7];return parseNote(l+(alt>0?'#':alt<0?'b':'')+Math.floor(step/7))};
@@ -157,7 +150,7 @@ let timer=0,first=null,reason='',typed='',seen='';
 const stored=id=>JSON.stringify(every().find(p=>p.id==id))||'';
 // the library changed in another tab or on another device: show it, unless this piece has newer changes here
 function outside(){if(!shelf.hidden)return rows();const id=desk.dataset.id;if(!D||dirty||id=='new'||stored(id)==seen)return;if(!stored(id)){location.hash='';return}stop();const y=scrollY,o={sel,anchor,mode,len,dot,trip,lane,ver};open(id);({sel,anchor,mode,len,dot,trip,lane,ver}=o);facts();draw();scrollTo({top:y,behavior:'instant'})}
-const shared=()=>!SYNC.on?'All changes saved.':!SYNC.signedIn()?(SYNC.waiting()?'Saved on this device only. Sign in under “All pieces” to share it.':'All changes saved.'):SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
+const shared=()=>!SYNC.on?'All changes saved.':SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
 function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`${shared()} <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
 const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(keep,350)};
 const problem=()=>!D.t.trim()?'Give the piece a title.':!D.lv.some(Boolean)?'Choose a level for at least one instrument, or the piece will not appear anywhere.':D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src)?'The link must start with https:// and have no spaces.':'';
@@ -224,6 +217,6 @@ addEventListener('keydown',e=>{if(!D||desk.hidden||/INPUT|SELECT|TEXTAREA|SUMMAR
 let leaving=false;
 function route(){const id=location.hash.slice(1);if(leaving){leaving=false;return}if(D&&!desk.hidden&&id!=desk.dataset.id&&!keep(true,true)){leaving=true;location.hash=desk.dataset.id;askLeave();return}
   if(D&&!desk.hidden)stop();shelf.hidden=!!id;desk.hidden=!id;if(id){open(id);if(!desk.hidden&&D)desk.scrollIntoView({behavior:'instant'})}else{D=null;desk.innerHTML='';rows()}document.title=id?(D?.t?`Edit ${D.t}`:'New piece'):'Edit pieces'}
-addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library')outside()});addEventListener('library',outside);let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();cloud();
+addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(!keep(true))e.preventDefault()});document.addEventListener('visibilitychange',()=>{if(document.hidden)keep(true)});addEventListener('storage',e=>{if(e.key=='library')outside()});addEventListener('library',outside);let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});document.fonts?.ready.then(()=>D&&draw());route();
 window.EDITOR={from,pieceOf,get D(){return D},set D(v){D=v},get sel(){return sel},get dirty(){return dirty},keep,open,expand};
 }
