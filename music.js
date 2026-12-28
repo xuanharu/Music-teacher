@@ -49,7 +49,7 @@ function tick(t,strong){const c=audio(),o=c.createOscillator(),g=c.createGain();
 
 /* ---------- Engraving ---------- */
 const SHARPKEY=[['F',38],['C',35],['G',39],['D',36],['A',33],['E',37],['B',34]], FLATKEY=[['B',34],['E',37],['A',33],['D',36],['G',32],['C',35],['F',31]]; // positions on the treble staff
-const beams=n=>n.d<.3?2:1;
+const beams=n=>n.d<.2?3:n.d<.3?2:1;
 const glyph=(x,y,s,c,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" style="font-family:var(--music)">${c}</text>`;
 const HEADPATH=(x,y,open,whole)=>`<ellipse cx="${x}" cy="${y}" rx="${whole?7.4:6.2}" ry="4.4" transform="rotate(${whole?0:-22} ${x} ${y})" ${open?'fill="#fff" stroke-width="2"':'stroke-width=".5"'}/>`;
 /* it.parts = [{clef,notes,brace}] draws several staves in time with each other; otherwise it.notes is a single staff. */
@@ -89,7 +89,7 @@ function engrave(svg,it,label){
           if(G.a.length>1){const d=Math.max(-10,Math.min(10,base(Z)-base(A))),L=(o)=>base(A)+sg*34+d*(o.x-A.x)/(Z.x-A.x);
             const sh=Math.max(0,...G.a.map(o=>28-sg*(L(o)-base(o))));e=o=>L(o)+sg*sh}
           G.a.forEach((o,j)=>{const n=o.n;let g='';
-            if(!n.ps.length){g+=glyph(o.x,y0,40,n.d>=per-1e-6?'\u{1D13B}':({4:'\u{1D13B}',2:'\u{1D13C}',1:'\u{1D13D}',1.5:'\u{1D13D}',.25:'\u{1D13F}'})[n.d]||'\u{1D13E}');if(n.d==1.5&&n.d<per-1e-6)g+=`<circle cx="${o.x+10}" cy="${y0-25}" r="1.8"/>`}
+            if(!n.ps.length){g+=glyph(o.x,y0,40,n.d>=per-1e-6?'\u{1D13B}':({4:'\u{1D13B}',2:'\u{1D13C}',1:'\u{1D13D}',1.5:'\u{1D13D}',.25:'\u{1D13F}',.125:'\u{1D140}'})[n.d]||'\u{1D13E}');if(n.d==1.5&&n.d<per-1e-6)g+=`<circle cx="${o.x+10}" cy="${y0-25}" r="1.8"/>`}
             XY[pi][o.i]={x:o.x,y:o.y[0],si,dn,ys:o.y,hi:Math.min(...o.y,n.ps.length&&n.d<4?e(o):1e9),lo:Math.max(...o.y,n.ps.length&&n.d<4?e(o):-1e9)};
             let sh=0,ac=0;n.ps.forEach((p,q)=>{const yy=o.y[q],def=kp.some(a=>a[0]==p.l)?ks:0,was=acc[p.step]??def;
               if(p.alt!=was){g+=glyph(o.x-15-(ac++%2)*11,yy+8,27,p.alt==1?'♯':p.alt?'♭':'♮');acc[p.step]=p.alt}
@@ -113,7 +113,7 @@ function engrave(svg,it,label){
             out+=`<g class="n" data-i="${o.i}" data-p="${pi}">${g}</g>`});
           const beam=(x1,y1,x2,y2,q)=>out+=`<path fill="#1d2147" d="M${x1-.7},${y1+q}L${x2+.7},${y2+q}v${-sg*4.5}L${x1-.7},${y1+q-sg*4.5}Z"/>`;
           if(G.a.length>1){beam(sx(A),e(A),sx(Z),e(Z),0);
-            G.a.forEach((o,j)=>{if(beams(o.n)<2)return;const r=G.a[j+1],l=G.a[j-1];if(r&&beams(r.n)>1)beam(sx(o),e(o),sx(r),e(r),-sg*8);else if(!(l&&beams(l.n)>1))l?beam(sx(o)-9,e(o),sx(o),e(o),-sg*8):beam(sx(o),e(o),sx(o)+9,e(o),-sg*8)});
+            for(const f of [2,3])G.a.forEach((o,j)=>{if(beams(o.n)<f)return;const r=G.a[j+1],l=G.a[j-1],q=-sg*8*(f-1);if(r&&beams(r.n)>=f)beam(sx(o),e(o),sx(r),e(r),q);else if(!(l&&beams(l.n)>=f))l?beam(sx(o)-9,e(o),sx(o),e(o),q):beam(sx(o),e(o),sx(o)+9,e(o),q)});
             if(G.a.every(o=>o.n.d>.3&&o.n.d<.4))out+=`<text x="${(sx(A)+sx(Z))/2}" y="${(e(A)+e(Z))/2+(dn?19:-9)}" font-size="17" font-style="italic" text-anchor="middle">3</text>`}
         }
         const mk=MK[b.i]||{},X0=xs[bi].start+3;
