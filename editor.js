@@ -25,6 +25,7 @@ shelf.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
 $('#q').oninput=rows;$('#new').onclick=()=>location.hash='new';
 
 /* ---------- Sharing with other devices ---------- */
+if(SYNC.github)$('#where').innerHTML='Changes made on this address stay in this browser. To change the pieces for everyone, start <b>start.bat</b> on your computer and use <a href="http://localhost:8000/editor.html">the editor there</a>.';
 addEventListener('sync',()=>{if(SYNC.on)$('#where').textContent=SYNC.error||'Everyone who opens this site can edit, and changes show on every device.';status()});
 
 /* ---------- Notes ---------- */
@@ -150,7 +151,7 @@ let timer=0,first=null,reason='',typed='',seen='';
 const stored=id=>JSON.stringify(every().find(p=>p.id==id))||'';
 // the library changed in another tab or on another device: show it, unless this piece has newer changes here
 function outside(){if(!shelf.hidden)return rows();const id=desk.dataset.id;if(!D||dirty||id=='new'||stored(id)==seen)return;if(!stored(id)){location.hash='';return}stop();const y=scrollY,o={sel,anchor,mode,len,dot,trip,lane,ver};open(id);({sel,anchor,mode,len,dot,trip,lane,ver}=o);facts();draw();scrollTo({top:y,behavior:'instant'})}
-const shared=()=>!SYNC.on?'All changes saved.':SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
+const shared=()=>SYNC.github?'Saved in this browser only.':!SYNC.on?'All changes saved.':SYNC.waiting()?SYNC.error?'Saved on this device. '+esc(SYNC.error):'Saved here. Sending to your other devices…':'Saved on every device.';
 function status(){const e=$('.state',desk);if(!e)return;const id=desk.dataset.id,t=dirty?(reason?'Not saved yet. '+esc(reason):'Saving…'):id=='new'?'Your changes save by themselves.':`${shared()} <a href="pieces.html#${id}">See it on the pieces page</a>`;if(e.dataset.now!=t){e.dataset.now=t;e.innerHTML=t}}
 const touch=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(keep,350)};
 const problem=()=>!D.t.trim()?'Give the piece a title.':!D.lv.some(Boolean)?'Choose a level for at least one instrument, or the piece will not appear anywhere.':D.src&&!/^https:\/\/[^\s"<>]+$/.test(D.src)?'The link must start with https:// and have no spaces.':'';

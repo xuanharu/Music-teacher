@@ -38,9 +38,9 @@ const PIECES = [{
     },
     {
         id: 'twinkle',
-        t: 'Ah! vous dirai-je, maman',
+        t: 'Twinkle Twinkle Little Star',
         by: 'French folk song',
-        also: 'Twinkle Twinkle Little Star',
+        also: 'Ah! vous dirai-je, maman',
         col: 'Folk',
         k: 'D major',
         time: [4, 4],
@@ -48,7 +48,7 @@ const PIECES = [{
         st: 'Folk song',
         lv: [1, 1, 1],
         pat: 'broken',
-        say: 'You may know it as “Twinkle, Twinkle, Little Star”. The opening leaps a fifth, then walks back down.',
+        say: 'You may know it as “Ah! vous dirai-je, maman”. The opening leaps a fifth, then walks back down.',
         m: 'D4:1 D4:1 A4:1 A4:1 B4:1 B4:1 A4:2 G4:1 G4:1 F#4:1 F#4:1 E4:1 E4:1 D4:2 A4:1 A4:1 G4:1 G4:1 F#4:1 F#4:1 E4:2 A4:1 A4:1 G4:1 G4:1 F#4:1 F#4:1 E4:2 D4:1 D4:1 A4:1 A4:1 B4:1 B4:1 A4:2 G4:1 G4:1 F#4:1 F#4:1 E4:1 E4:1 D4:2',
         ch: 'D:4 G:2 D:2 G:2 D:2 A:2 D:2 D:2 G:2 D:2 A:2 D:2 G:2 D:2 A:2 D:4 G:2 D:2 G:2 D:2 A:2 D:2'
     },
