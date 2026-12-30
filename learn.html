@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Step-by-step lessons</title>
+    <meta name="claude:search" content="Step-by-step piano and violin lessons for the pieces in the library: short parts, one hand at a time and then both, with falling notes, suggested fingers and bows, and a mode that waits for you.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=IM+Fell+Double+Pica:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+    <script src="art.js"></script>
+    <header class="top learn">
+        <div class="wash"></div>
+        <nav aria-label="Main">
+            <a class="logo" href="index.html"><span class="common">C</span>antabile</a>
+            <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html" aria-current="true">Pieces</a><a href="skills.html">Skills</a></div>
+        </nav>
+        <div class="title">
+            <h1>Learn a piece, a little at a time</h1>
+            <div>
+                <p>Every piece is cut into short parts of a bar or two. At the piano, learn the right hand, then the left, then both. On the violin, learn the bow, then the fingers, then both.</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="pick">
+            <div class="tabs" id="insts" role="tablist" aria-label="Instrument"><button role="tab" data-inst="piano" aria-controls="lessons">Piano</button><button role="tab" data-inst="violin" aria-controls="lessons">Violin</button></div>
+            <div class="filters"><label class="search">Search <input type="search" id="q" placeholder="Title, composer or collection" autocomplete="off"></label><label>Level <select id="lv"></select></label></div>
+            <p class="found" aria-live="polite"></p>
+            <div class="programme lessons" id="lessons" role="tabpanel"></div>
+        </section>
+        <section id="lesson" hidden></section>
+    </main>
+
+    <footer>
+        <p class="logo"><span class="common">C</span>antabile</p>
+        <p>An Italian marking that asks the player to make the music sing.</p>
+        <p>Made by Xuan Nguyen.</p>
+        <div><a href="index.html">First steps</a><a href="theory.html">Theory</a><a href="piano.html">Piano</a><a href="violin.html">Violin</a><a href="pieces.html">Pieces</a><a href="skills.html">Skills</a></div>
+    </footer>
+    <script src="music.js"></script>
+    <script src="pieces-data.js"></script>
+    <script src="library.js"></script>
+    <script src="learn.js"></script>
+</body>
+
+</html>

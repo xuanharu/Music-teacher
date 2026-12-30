@@ -19,6 +19,8 @@ const parseSeq=s=>{let pos=0;return s.split(' ').filter(Boolean).map(tok=>{
 function barsOf(time,up=0,chg){const L=[],per=t=>t[0]*4/t[1],grow=()=>{const i=L.length,p=L[i-1],c=chg?.[i]||{},t=c.time||p?.time||time,start=p?p.end:0,len=!i&&up?up:c.len||per(t);L.push({i,start,len,end:snap(start+len),time:t,base:!i&&up?up:start})};grow();
   const get=i=>{while(L.length<=i)grow();return L[i]},of=p=>{p=Math.max(0,p)+1e-4;while(L.at(-1).end<=p)grow();let a=0,z=L.length-1;while(a<z){const m=(a+z)>>1;if(L[m].end<=p)a=m+1;else z=m}return a};
   const last=(i,f)=>{let v;for(const b in chg||{})if(+b<=i&&chg[b][f]!=null)v=chg[b][f];return v};return {get,of,at:p=>get(of(p)),last}}
+// The number of a bar as musicians count it: a pickup has none (0), and a bar that goes on from the one before shares its number
+const barNo=(i,up,chg)=>{let n=i+(up?0:1);for(const b in chg||{})if(+b<=i&&chg[b].cont)n--;return n};
 const raw=p=>p.l+(p.alt>0?'#':p.alt<0?'b':'')+Math.floor(p.step/7);
 const toSeq=notes=>notes.map(n=>{const x=(n.f||'')+(n.s?'s':'')+(n.t?'t':'')+(n.a?'a':'')+(n.v!=6?'v'+n.v:'')+(n.x?'x'+n.x:'')+(n.k&&Object.keys(n.k).length?`{${new URLSearchParams(n.k)}}`:'');return (n.ps.length?n.ps.map(raw).join('+'):'r')+':'+(tup(n.d)?'T'+(Math.round(1/n.d)==3?'':Math.round(1/n.d)):n.d)+(x?'/'+x:'')}).join(' ');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -61,7 +63,8 @@ const written=d=>tup(d)?2**Math.ceil(Math.log2(d)-1e-9):d,beams=n=>{const w=writ
 const glyph=(x,y,s,c,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" style="font-family:var(--music)">${c}</text>`;
 const HEADPATH=(x,y,open,whole)=>`<ellipse cx="${x}" cy="${y}" rx="${whole?7.4:6.2}" ry="4.4" transform="rotate(${whole?0:-22} ${x} ${y})" ${open?'fill="#fff" stroke-width="2"':'stroke-width=".5"'}/>`;
 /* it.parts = [{clef,notes,brace}] draws several staves in time with each other; otherwise it.notes is a single staff.
-   A part with same:i is a second voice on staff i. Such parts come after all the staves. Their rests are not drawn, unless it.ghost is set. */
+   A part with same:i is a second voice on staff i. Such parts come after all the staves. Their rests are not drawn, unless it.ghost is set.
+   it.nums = bar => number writes a number over every bar. A note with bow:'d' or 'u' gets the sign for a down bow or an up bow. it.near keeps the labels close to their own staff. it.open leaves out the heavy line at the end, for a part of a piece. */
 const GO={DC:'D.C.',DCF:'D.C. al Fine',DCC:'D.C. al Coda',DS:'D.S.',DSF:'D.S. al Fine',DSC:'D.S. al Coda'};
 function engrave(svg,it,label){
   const P=it.parts||[{clef:it.clef,notes:it.notes}],ST=P.filter(p=>p.same==null),multi=ST.length>1,GAP=108,pad=P.some(p=>p.brace)?15:0,W=(svg.clientWidth||600)-pad,B=barsOf(it.time,it.up,it.chg),CG=it.chg||{},MK=it.marks||{},CY=60+(P[0].notes.some(n=>n.k?.o||n.k?.r)?26:0),wd=P[0].notes.some(n=>n.k?.w),WY=CY+(wd?21:0),EX=Math.max(0,(Object.keys(MK).length?WY+44:WY+(wd||CY>60?18:0))-86),TB=86+EX,H=(multi?158:150)+EX+GAP*(ST.length-1);
@@ -118,9 +121,9 @@ function engrave(svg,it,label){
             if(G.beam&&G.a.length==1)for(let f=0;f<beams(n);f++)g+=`<path fill="none" stroke-width="2" d="M${sx(o)},${e(o)-sg*f*8}c2,${-sg*8} 11,${-sg*9} 7,${-sg*20}"/>`;
             if(n.s)g+=`<circle cx="${o.x}" cy="${from(o)-sg*11}" r="2"/>`;
             if(n.a)g+=`<path d="M${o.x-6},${from(o)-sg*13-4}l12,4l-12,4" fill="none" stroke-width="2"/>`;
-            const t=label(n,vi);if(t)g+=`<text x="${o.x}" y="${y0+(multi&&pi<ST.length-1?49:52)}" font-size="16" text-anchor="middle">${t}</text>`;
+            const t=label(n,vi);if(t)g+=`<text x="${o.x}" y="${y0+(multi&&pi<ST.length-1?it.near&&!n.k?.y?38:49:it.near&&n.k?.y?58:52)}" font-size="16" text-anchor="middle">${t}</text>`;
             if(n.x)g+=`<text x="${o.x-14}" y="${y0+30}" font-size="23" font-style="italic" font-weight="600" text-anchor="middle">${n.x}</text>`;
-            const K=n.k;if(K){let u=Math.min(y0-40,...o.y,n.ps.length&&n.d<4?e(o):y0)-9;
+            const K=n.k;let u=Math.min(y0-40,...o.y,n.ps.length&&n.d<4?e(o):y0)-9;if(n.bow){g+=`<path d="${n.bow=='d'?`M${o.x-5.5},${u}v-9h11v9`:`M${o.x-5},${u-11}l5,11l5,-11`}" fill="none" stroke-width="${n.bow=='d'?2.4:1.8}"/>`;u-=17}if(K){
               if(K.e&&n.ps.length)g+=`<path d="M${o.x-7},${from(o)-sg*(n.s||n.a?19:11)}h14" stroke-width="2.4"/>`;
               if(K.r){g+=`<text x="${o.x}" y="${u}" font-size="21" font-style="italic" font-weight="600" text-anchor="middle">tr</text>`;u-=18}
               if(K.o)g+=`<path d="M${o.x-10},${u}a10,10 0 0 1 20,0" fill="none" stroke-width="2.4"/><circle cx="${o.x}" cy="${u-2}" r="2"/>`;
@@ -141,7 +144,8 @@ function engrave(svg,it,label){
         if(!pi){if(mk.end)volta=true;if(volta)out+=`<path d="M${X0},${y0-(mk.end?WY+20:WY+38)}V${y0-WY-38}H${xs[bi].end-3}" fill="none" stroke="#1d2147" stroke-width="1.5"/>`+(mk.end?`<text x="${X0+5}" y="${y0-WY-20}" font-size="17" font-weight="600">${mk.end}.</text>`:'');if(mk.re||mk.end==2)volta=false;
           if(mk.seg)out+=glyph(X0+(mk.end?34:8),y0-WY-20,26,'\u{1D10B}');if(mk.coda)out+=glyph(X0+(mk.end?34:8)+(mk.seg?28:0),y0-WY-20,28,'\u{1D10C}');
           const say=[mk.toc?'To Coda':'',mk.fine?'Fine':'',GO[mk.go]||''].filter(Boolean).join('  ');if(say)out+=`<text x="${xs[bi].end-2}" y="${y0-WY-20}" font-size="19" font-style="italic" font-weight="600" text-anchor="end">${say}</text>`}
-        if(CG[b.i+1]?.cont&&bars[b.i+1])return;const X=xs[bi].end,last=!!mk.re||si==sys.length-1&&bi==bs.length-1,join=pt.brace&&ST[pi+1]?.brace?GAP:0;
+        if(!pi&&it.nums&&!CG[b.i]?.cont){const no=it.nums(b.i);if(no)out+=`<text class="barno" x="${xs[bi].start}" y="${y0-46}" font-size="${bi?15:18}" text-anchor="middle">${no}</text>`}
+        if(CG[b.i+1]?.cont&&bars[b.i+1])return;const X=xs[bi].end,last=!!mk.re||!it.open&&si==sys.length-1&&bi==bs.length-1,join=pt.brace&&ST[pi+1]?.brace?GAP:0;
         out+=`<path d="M${X-(last?6:0)},${y0+join}V${y0-40}" stroke="#1d2147" stroke-width="1.2"/>`+(last?`<path d="M${X-1.5},${y0+join}V${y0-40}" stroke="#1d2147" stroke-width="3.5"/>`:'')+(mk.re?`<circle cx="${X-11}" cy="${y0-15}" r="2.2"/><circle cx="${X-11}" cy="${y0-25}" r="2.2"/>`:'');
       })});
   });
@@ -165,5 +169,5 @@ function pianoHTML(LO=55,HI=79){let w=0,s='';const N=[...Array(HI-LO+1).keys()].
 function violinHTML(){return `<div class="neck">${FING.map(f=>`<span>${f}</span>`).join('')}${OPEN.map(([n,o],r)=>FING.map((f,k)=>
   `<button ${k?'':'class="open"'} style="--s:${1.5+r*.8}px" data-m="${o+k}" data-k="${k}" aria-label="${n} string, ${f}: ${nameOf(o+k)}"><i>${nameOf(o+k)}</i></button>`).join('')).join('')}</div>`}
 
-return {tup,barsOf,raw,toSeq,esc,$,$$,store,LET,SEMI,nameOf,parseNote,parseSeq,violinAt,FING,OPEN,audio,tone,voice,tick,glyph,engrave,pianoHTML,violinHTML,out:()=>(audio(),bus)};
+return {tup,barsOf,barNo,raw,toSeq,esc,$,$$,store,LET,SEMI,nameOf,parseNote,parseSeq,violinAt,FING,OPEN,audio,tone,voice,tick,glyph,engrave,pianoHTML,violinHTML,out:()=>(audio(),bus)};
 })();

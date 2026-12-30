@@ -203,3 +203,21 @@ main .books~.contents{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pager a{min-width:48px;min-height:48px;padding:8px 18px;display:inline-grid;place-items:center;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}.pager .num{padding:8px;font:24px/1 var(--display)}.pager a:hover{background:var(--rose);color:#fff;text-decoration:none;box-shadow:none}.pager [aria-current]{background:var(--ink);color:#fff}
 .game .slidepic{max-width:640px;margin-top:18px}.run .score{margin:0}#post .neck.blank i{background:#403758}.player .neck{min-width:560px}#post [data-act] .neck{min-width:510px;max-width:760px}
 @media(max-width:480px){.pager div{width:100%}.pager a{flex:1 1 auto}}
+
+/* Step-by-step lessons */
+#pick,#lesson{padding:0}#pick[hidden],#lesson[hidden]{display:none}.top.learn{padding-bottom:44px}.top.learn .wash{background:linear-gradient(165deg,#b3c6e6,#dde2f2 50%,#f3d9d8)}
+.programme.lessons>a{grid-template-columns:minmax(0,3fr) minmax(0,1.2fr) minmax(0,1fr)}
+.golearn{display:inline-flex;align-items:center;min-height:48px;padding:8px 24px;border-radius:3px;background:var(--rose);color:#fff;text-decoration:none}.golearn:hover{background:var(--ink)}
+#lesson .by{color:var(--soft);font-size:21px;margin:6px 0}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 20px;max-height:154px;overflow-y:auto;padding:3px}.parts button{min-width:44px;min-height:44px;padding:4px 10px;text-align:center;border-radius:3px;background:#dcecea}.parts button:hover{background:#a9d3d6}.parts .some{box-shadow:inset 0 -4px #2f7f79}.parts .ok{background:#2f7f79;color:#fff}.parts [aria-pressed=true]{background:var(--ink);color:#fff}
+.lessonbox h3{margin-top:18px}.lessonbox h3:focus{outline:none}.lessonbox .tips{list-style:none;padding:0;margin:8px 0 0;max-width:760px}.lessonbox .tips li{display:block;border:0;padding:2px 0 2px 18px;position:relative}.lessonbox .tips li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.lessonbox .paper{max-height:min(44vh,330px)}.lessonbox .bar select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:3px;min-height:46px;padding:4px 10px}
+.fallbox{padding-inline:0}.fall{display:block;width:100%;background:linear-gradient(#1b2150,#2b3f77)}
+#kb .keys{height:150px}#kb .keys button{cursor:pointer}#kb .press{filter:brightness(.82)}#kb kbd{min-width:0;padding:0 4px;height:19px;font-size:13px;margin-bottom:3px}#kb .b kbd{padding:0 2px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px}.dot.r{background:#e0607f}.dot.l{background:#52b1a8;margin-left:10px}.lessonbox .textual{margin-left:8px}
+.lessonbox .turn{margin-top:20px}.lessonbox .turn button:disabled{opacity:.4;cursor:default}
+#lessons{margin-top:0}.about .golearn{margin-top:14px}#pick .tabs{margin-bottom:4px}
+.vwrap{max-width:640px;margin:auto}.vneck{position:relative;display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr)) 24px;background:linear-gradient(90deg,#2c2541,#191429);color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}.vneck span{grid-column:1;display:grid;place-items:center;font-size:15px;color:#dcd9ea}
+.vneck button{height:38px;display:grid;place-items:center;position:relative;background:linear-gradient(#e9dcc0,#e9dcc0) center/var(--s) 100% no-repeat}.vneck .open{border-bottom:5px solid #efe6d2;height:43px}.vneck i{font-style:normal;display:grid;place-items:center;width:34px;height:32px;border-radius:50%;background:#403758;font-size:15px}.vneck .hint i{background:#e88aa2;color:#1d2147}.vneck .hint.lh i{background:#8cc8c4}.vneck .on i{background:#c92f5d;color:#fff}.vneck .on.lh i{background:#2f7f79}.vneck kbd{position:absolute;left:calc(50% + 22px);top:9px}
+.mic{margin:12px 0}@media(max-width:700px){.vneck kbd{display:none}}.tuner{color:var(--soft)}
+@media(max-width:700px){.programme.lessons>a{grid-template-columns:minmax(0,1fr) auto}}

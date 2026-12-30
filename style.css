@@ -82,6 +82,7 @@ li button,li>a{grid-column:2;justify-self:start;min-height:44px;color:var(--rose
 .sheet{background:#fff;color:var(--ink);padding:clamp(16px,3vw,36px);box-shadow:0 1px 2px #1d214740,0 18px 40px -18px #1d214780}
 .sheet .say{margin-top:8px;max-width:640px;min-height:3em}
 .score{display:block;width:100%;margin-block:14px 6px}
+.barno{fill:var(--rose);font-weight:600;stroke:#fff;stroke-width:4px;paint-order:stroke;pointer-events:none}
 .n{fill:var(--ink);stroke:var(--ink)}.n text{stroke:none}.n.done{fill:#6d8fa8;stroke:#6d8fa8}.n.cur{fill:#c92f5d;stroke:#c92f5d}
 .bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
 .bar label{display:flex;align-items:center;gap:8px;min-height:44px}
